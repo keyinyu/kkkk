@@ -15,6 +15,11 @@ test("builds the MedInsight MSL workbench surface", async () => {
   assert.match(page, /MedInsightWorkbench/);
   assert.match(workbench, /记录模块/);
   assert.match(workbench, /"拜访", "课题", "研究", "会议"/);
+  assert.match(workbench, /课题只保留方案与数据入口/);
+  assert.match(workbench, /在线表格链接/);
+  assert.match(workbench, /会议只看日程、类型与重点/);
+  assert.match(workbench, /出差行程/);
+  assert.match(workbench, /导入车票 \/ 机票/);
   assert.match(workbench, /基于 · 原因/);
   assert.match(workbench, /专家认为 · 观念/);
   assert.match(workbench, /因此我们可以 · 行动/);

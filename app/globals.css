@@ -161,7 +161,11 @@ textarea:focus-visible {
   flex: 1;
   flex-direction: column;
   gap: 7px;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
+
+.main-nav::-webkit-scrollbar { display: none; }
 
 .nav-caption {
   margin: 0 14px 8px;
@@ -245,6 +249,15 @@ textarea:focus-visible {
   height: 1px;
   margin: 23px 2px 18px;
   background: #e4dfd8;
+}
+
+.sidebar-divider.compact {
+  margin: 12px 2px 10px;
+}
+
+.travel-glyph {
+  background: #ede9f2;
+  color: #887d9a;
 }
 
 .sidebar-stats {
@@ -3002,6 +3015,533 @@ textarea:focus-visible {
   font-size: 8px;
 }
 
+/* Lightweight project, meeting and travel surfaces */
+.specialized-page {
+  padding: 8px 10px 30px;
+}
+
+.specialized-title {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.specialized-title h1 {
+  margin: 7px 0 7px;
+  color: #35454b;
+  font-family: ui-serif, "Songti SC", Georgia, serif;
+  font-size: clamp(27px, 2.6vw, 38px);
+  font-weight: 620;
+  letter-spacing: -1.3px;
+}
+
+.specialized-title p {
+  margin: 0;
+  color: #7d898d;
+  font-size: 11px;
+}
+
+.specialized-actions {
+  display: flex;
+  gap: 9px;
+}
+
+.project-connect-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+.project-connect-strip button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 74px;
+  border: 1px dashed #d6dddc;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.55);
+  padding: 14px 17px;
+  text-align: left;
+}
+
+.project-connect-strip button:hover {
+  border-style: solid;
+  border-color: #bacdc7;
+  background: #fff;
+}
+
+.project-connect-strip button > span {
+  display: grid;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 13px;
+  background: #edf1f5;
+  color: var(--blue);
+  font-size: 17px;
+}
+
+.project-connect-strip button:nth-child(2) > span {
+  background: var(--rose-soft);
+  color: var(--rose);
+}
+
+.project-connect-strip strong,
+.project-connect-strip small {
+  display: block;
+}
+
+.project-connect-strip strong {
+  color: #53646b;
+  font-size: 11px;
+}
+
+.project-connect-strip small {
+  margin-top: 4px;
+  color: #98a1a3;
+  font-size: 8px;
+}
+
+.project-list,
+.meeting-agenda {
+  display: grid;
+  gap: 11px;
+}
+
+.project-row {
+  display: grid;
+  grid-template-columns: 48px minmax(220px, 1.4fr) minmax(150px, .75fr) minmax(190px, .85fr) auto;
+  align-items: center;
+  gap: 17px;
+  border: 1px solid #e1e5e3;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.84);
+  padding: 20px;
+  box-shadow: var(--shadow-soft);
+}
+
+.project-file-icon {
+  display: grid;
+  width: 46px;
+  height: 54px;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--rose-soft);
+  color: #9c7480;
+  font-family: ui-serif, Georgia, serif;
+  font-size: 18px;
+  font-weight: 720;
+}
+
+.project-tags {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.project-tags span,
+.project-tags i {
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 7px;
+  font-style: normal;
+}
+
+.project-tags span {
+  background: var(--rose-soft);
+  color: #956f7a;
+  font-weight: 750;
+}
+
+.project-tags i {
+  background: #edf2ef;
+  color: #718b7b;
+}
+
+.project-main h2,
+.meeting-main h2 {
+  margin: 7px 0 5px;
+  color: #394a50;
+  font-size: 13px;
+}
+
+.project-main p {
+  overflow: hidden;
+  margin: 0;
+  color: #8a9699;
+  font-size: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-owner,
+.sheet-link-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.project-owner small,
+.sheet-link-card span,
+.meeting-location small {
+  color: #9ba4a6;
+  font-size: 7px;
+}
+
+.project-owner strong,
+.sheet-link-card strong,
+.meeting-location strong {
+  margin-top: 5px;
+  color: #596b71;
+  font-size: 10px;
+}
+
+.project-owner span,
+.sheet-link-card small {
+  overflow: hidden;
+  margin-top: 4px;
+  color: #99a2a4;
+  font-size: 7px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sheet-link-card {
+  border-radius: 13px;
+  background: #edf3f1;
+  padding: 11px 13px;
+}
+
+.sheet-link-card strong {
+  color: #678477;
+}
+
+.project-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.project-actions button,
+.project-actions a {
+  min-width: 84px;
+  border: 1px solid #dce3e1;
+  border-radius: 10px;
+  background: #fff;
+  padding: 8px 10px;
+  color: #66777d;
+  font-size: 8px;
+  font-weight: 680;
+  text-align: center;
+  text-decoration: none;
+}
+
+.project-actions a {
+  border-color: #dce3e7;
+  background: #edf2f5;
+  color: var(--blue-deep);
+}
+
+.meeting-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.meeting-summary div {
+  display: flex;
+  min-height: 70px;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #e2e4e1;
+  border-radius: 17px;
+  background: rgba(255, 255, 255, .72);
+  padding: 14px 18px;
+}
+
+.meeting-summary strong {
+  color: var(--sand);
+  font-family: ui-serif, Georgia, serif;
+  font-size: 24px;
+}
+
+.meeting-summary span {
+  color: #858f91;
+  font-size: 9px;
+}
+
+.meeting-row {
+  display: grid;
+  grid-template-columns: 80px minmax(250px, 1fr) minmax(130px, .45fr) minmax(210px, .55fr);
+  align-items: center;
+  gap: 18px;
+  border: 1px solid #e2dfda;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .86);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-soft);
+}
+
+.meeting-date {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  border-right: 1px solid #ece8e2;
+}
+
+.meeting-date strong {
+  color: #917759;
+  font-family: ui-serif, Georgia, serif;
+  font-size: 25px;
+}
+
+.meeting-date span {
+  color: #a49d94;
+  font-size: 7px;
+}
+
+.meeting-type {
+  display: inline-flex;
+  border-radius: 999px;
+  background: var(--sand-soft);
+  padding: 4px 8px;
+  color: #927756;
+  font-size: 7px;
+  font-weight: 720;
+}
+
+.meeting-main p {
+  margin: 0;
+  color: #849093;
+  font-size: 9px;
+}
+
+.meeting-main p b {
+  margin-right: 8px;
+  color: #a28769;
+}
+
+.meeting-location {
+  display: flex;
+  flex-direction: column;
+}
+
+.agenda-file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  border: 0;
+  border-radius: 14px;
+  background: #f4f1ec;
+  padding: 11px;
+  text-align: left;
+}
+
+.agenda-file > span {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--sand);
+}
+
+.agenda-file div {
+  min-width: 0;
+}
+
+.agenda-file strong,
+.agenda-file small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agenda-file strong { color: #6f6a64; font-size: 8px; }
+.agenda-file small { margin-top: 3px; color: #a09a92; font-size: 7px; }
+
+.light-record-state {
+  color: #84928d;
+  font-size: 8px;
+}
+
+.file-connect-box {
+  display: flex;
+  min-height: 88px;
+  align-items: center;
+  gap: 13px;
+  margin-top: 15px;
+  border: 1px dashed #cad7d5;
+  border-radius: 16px;
+  background: #f4f7f6;
+  padding: 16px;
+}
+
+.file-connect-box input,
+.travel-file-grid input {
+  display: none;
+}
+
+.file-connect-box > span {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--blue);
+  box-shadow: var(--shadow-soft);
+}
+
+.file-connect-box strong,
+.file-connect-box small {
+  display: block;
+}
+
+.file-connect-box strong { color: #5e7076; font-size: 9px; }
+.file-connect-box small { margin-top: 5px; color: #96a0a2; font-size: 7px; }
+.file-connect-box.connected { border-style: solid; border-color: #b8cec4; background: #edf4ef; }
+.content-tabs.single { grid-template-columns: 1fr; }
+
+.travel-overview {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 23px;
+}
+
+.travel-hero,
+.travel-connect-card,
+.trip-history {
+  border: 1px solid #e1e5e3;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, .84);
+  box-shadow: var(--shadow-soft);
+}
+
+.travel-hero {
+  min-height: 215px;
+  background: linear-gradient(145deg, #768f9d, #607a88);
+  padding: 22px;
+  color: #fff;
+}
+
+.travel-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 8px;
+}
+
+.travel-hero-top b {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .16);
+  padding: 5px 9px;
+  font-weight: 650;
+}
+
+.route-line {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  align-items: center;
+  margin: 27px 0 21px;
+}
+
+.route-line > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.route-line > div:last-child { align-items: flex-end; }
+.route-line strong { font-size: 23px; }
+.route-line small { margin-top: 3px; color: rgba(255,255,255,.65); font-size: 7px; }
+.route-line > span { display: flex; align-items: center; gap: 6px; color: #e8d6d9; }
+.route-line i { height: 1px; flex: 1; background: rgba(255,255,255,.35); }
+.travel-hero h2 { margin: 0 0 5px; font-size: 12px; }
+.travel-hero p { margin: 0; color: rgba(255,255,255,.7); font-size: 8px; }
+
+.travel-connect-card {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-content: start;
+  gap: 13px;
+  min-height: 215px;
+  padding: 22px;
+}
+
+.travel-connect-icon {
+  display: grid;
+  width: 43px;
+  height: 43px;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+  font-size: 12px;
+  font-weight: 720;
+}
+
+.travel-connect-card.hotel .travel-connect-icon { background: var(--rose-soft); color: #996f79; }
+.travel-connect-card small { color: #9aa4a6; font-size: 7px; }
+.travel-connect-card strong { display: block; margin-top: 8px; color: #53666c; font-size: 11px; line-height: 1.5; }
+.travel-connect-card p { margin: 7px 0 0; color: #939ea0; font-size: 8px; }
+.travel-connect-card button { grid-column: 1 / -1; align-self: end; height: 34px; border: 0; border-radius: 11px; background: #f0f3f4; color: #687c83; font-size: 8px; font-weight: 680; }
+
+.trip-history { padding: 20px; }
+.trip-history .section-head { margin-bottom: 12px; }
+.trip-row {
+  display: grid;
+  grid-template-columns: 110px minmax(190px, 1fr) minmax(300px, 1.2fr) auto;
+  align-items: center;
+  gap: 17px;
+  border-top: 1px solid #ecefed;
+  padding: 15px 4px;
+}
+
+.trip-row time { color: #7f8d91; font-size: 9px; font-weight: 650; }
+.trip-route { display: flex; flex-direction: column; }
+.trip-route strong { color: #46595f; font-size: 11px; }
+.trip-route i { margin: 0 8px; color: var(--rose); font-style: normal; }
+.trip-route span { margin-top: 4px; color: #929da0; font-size: 8px; }
+.trip-assets { display: flex; gap: 8px; min-width: 0; }
+.trip-assets span { overflow: hidden; border-radius: 9px; background: #f3f5f4; padding: 8px 9px; color: #7f8b8f; font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }
+.trip-status { border-radius: 999px; background: var(--green-soft); padding: 5px 9px; color: #6e8978; font-size: 7px; }
+.trip-status.done { background: #f0efed; color: #99938b; }
+
+.travel-file-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.travel-file-grid label {
+  display: flex;
+  min-height: 82px;
+  align-items: center;
+  gap: 11px;
+  border: 1px dashed #d3dddb;
+  border-radius: 15px;
+  background: #f6f8f7;
+  padding: 13px;
+}
+
+.travel-file-grid label > span { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 11px; background: #fff; color: var(--blue); font-size: 9px; font-weight: 720; }
+.travel-file-grid strong,.travel-file-grid small { display: block; }
+.travel-file-grid strong { color: #627278; font-size: 8px; }
+.travel-file-grid small { margin-top: 4px; color: #9aa3a5; font-size: 7px; }
+.travel-file-grid label.connected { border-style: solid; border-color: #b9cdc4; background: var(--green-soft); }
+
 .toast {
   position: fixed;
   right: 25px;
@@ -3046,6 +3586,18 @@ textarea:focus-visible {
   }
   .transcript {
     max-height: 500px;
+  }
+  .project-row {
+    grid-template-columns: 48px minmax(220px, 1fr) minmax(170px, .65fr) auto;
+  }
+  .project-owner {
+    display: none;
+  }
+  .meeting-row {
+    grid-template-columns: 74px minmax(220px, 1fr) minmax(180px, .55fr);
+  }
+  .meeting-location {
+    display: none;
   }
 }
 
@@ -3130,6 +3682,34 @@ textarea:focus-visible {
   }
   .library-nav button span {
     display: none;
+  }
+  .specialized-title {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .project-row {
+    grid-template-columns: 46px 1fr auto;
+  }
+  .sheet-link-card {
+    grid-column: 2 / -1;
+  }
+  .meeting-row {
+    grid-template-columns: 68px 1fr;
+  }
+  .agenda-file {
+    grid-column: 2;
+  }
+  .travel-overview {
+    grid-template-columns: 1fr 1fr;
+  }
+  .travel-hero {
+    grid-column: 1 / -1;
+  }
+  .trip-row {
+    grid-template-columns: 95px 1fr auto;
+  }
+  .trip-assets {
+    grid-column: 2 / -1;
   }
 }
 
@@ -3299,6 +3879,64 @@ textarea:focus-visible {
   }
   .modal-foot p {
     margin: 0 0 4px;
+  }
+  .specialized-page {
+    padding: 4px 0 25px;
+  }
+  .specialized-actions,
+  .project-connect-strip,
+  .travel-overview,
+  .travel-file-grid {
+    width: 100%;
+    grid-template-columns: 1fr;
+  }
+  .specialized-actions {
+    display: grid;
+  }
+  .project-row {
+    grid-template-columns: 42px 1fr;
+    padding: 16px;
+  }
+  .sheet-link-card,
+  .project-actions {
+    grid-column: 1 / -1;
+  }
+  .project-actions {
+    flex-direction: row;
+  }
+  .project-actions > * {
+    flex: 1;
+  }
+  .meeting-summary {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .meeting-summary div {
+    min-height: 62px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+    padding: 11px;
+  }
+  .meeting-row {
+    grid-template-columns: 55px 1fr;
+    gap: 12px;
+    padding: 15px;
+  }
+  .agenda-file {
+    grid-column: 1 / -1;
+  }
+  .travel-hero {
+    grid-column: auto;
+  }
+  .trip-row {
+    grid-template-columns: 1fr auto;
+  }
+  .trip-row time {
+    grid-column: 1 / -1;
+  }
+  .trip-assets {
+    grid-column: 1 / -1;
+    flex-direction: column;
   }
 }
 

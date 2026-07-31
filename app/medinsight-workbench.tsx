@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 
-type View = "overview" | "records" | "analysis" | "experts" | "library";
+type View = "overview" | "records" | "analysis" | "experts" | "library" | "travel";
 type RecordKind = "拜访" | "课题" | "研究" | "会议";
 type ExpertTag = "KOL" | "新增KOL" | "普通";
 type InsightTag = "有用" | "待跟进" | "无用";
@@ -41,6 +41,29 @@ type MslRecord = {
   visitNo: number;
   duration: string;
   audio?: string;
+  project?: {
+    studyType: string;
+    protocolFile: string;
+    sheetUrl: string;
+    status: string;
+  };
+  meeting?: {
+    meetingType: string;
+    location: string;
+    agendaFile: string;
+    focus: string;
+  };
+};
+
+type Trip = {
+  id: number;
+  dateRange: string;
+  from: string;
+  to: string;
+  purpose: string;
+  status: "待出发" | "进行中" | "已完成";
+  transport: string;
+  hotel: string;
 };
 
 const expertsSeed: Expert[] = [
@@ -123,11 +146,11 @@ const recordsSeed: MslRecord[] = [
     date: "2026-07-29",
     day: 29,
     time: "14:00",
-    expert: "李岚",
-    hospital: "华东医院",
-    department: "心理医学科",
+    expert: "会议日程",
+    hospital: "线上会议室",
+    department: "学术会议",
     title: "精神科联合科室会",
-    goal: "收集共病失眠管理中的跨科室证据需求。",
+    goal: "联用安全性、共病失眠跨科室协作。",
     content:
       "多位医生关注 SSRI 初期加重失眠时的处理，以及长期联用的安全性。李主任提出，比单纯强调睡眠改善更重要的是不干扰现有抗抑郁方案，并希望获得西酞普兰联用研究全文。",
     insight:
@@ -135,6 +158,12 @@ const recordsSeed: MslRecord[] = [
     insightTag: "有用",
     visitNo: 2,
     duration: "48 分钟",
+    meeting: {
+      meetingType: "科室会",
+      location: "线上会议室",
+      agendaFile: "精神科联合科室会_日程.pdf",
+      focus: "联用安全性、共病失眠跨科室协作",
+    },
   },
   {
     id: 3,
@@ -154,6 +183,12 @@ const recordsSeed: MslRecord[] = [
     insightTag: "有用",
     visitNo: 2,
     duration: "42 分钟",
+    project: {
+      studyType: "IIT",
+      protocolFile: "BZD转换病例系列_IIT方案_v2.1.pdf",
+      sheetUrl: "https://docs.google.com/spreadsheets/",
+      status: "方案讨论中",
+    },
   },
   {
     id: 4,
@@ -173,6 +208,29 @@ const recordsSeed: MslRecord[] = [
     insightTag: "待跟进",
     visitNo: 1,
     duration: "28 分钟",
+  },
+];
+
+const tripsSeed: Trip[] = [
+  {
+    id: 1,
+    dateRange: "08/06 — 08/08",
+    from: "上海",
+    to: "杭州",
+    purpose: "华东睡眠医学协作会",
+    status: "待出发",
+    transport: "G7351 · 08/06 08:05",
+    hotel: "杭州城中香格里拉 · 2 晚",
+  },
+  {
+    id: 2,
+    dateRange: "07/18 — 07/19",
+    from: "上海",
+    to: "南京",
+    purpose: "老年睡眠管理专题会",
+    status: "已完成",
+    transport: "G7008 · 已归档",
+    hotel: "南京金陵饭店 · 已归档",
   },
 ];
 
@@ -344,8 +402,10 @@ export default function MedInsightWorkbench() {
   const [recordKindFilter, setRecordKindFilter] = useState<"全部" | RecordKind>("全部");
   const [records, setRecords] = useState<MslRecord[]>(recordsSeed);
   const [experts, setExperts] = useState<Expert[]>(expertsSeed);
+  const [trips, setTrips] = useState<Trip[]>(tripsSeed);
   const [selectedRecord, setSelectedRecord] = useState<MslRecord>(recordsSeed[0]);
   const [recordModal, setRecordModal] = useState(false);
+  const [recordDraftKind, setRecordDraftKind] = useState<RecordKind>("拜访");
   const [expertModal, setExpertModal] = useState(false);
   const [toast, setToast] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
@@ -357,15 +417,31 @@ export default function MedInsightWorkbench() {
   }, [toast]);
 
   const openAnalysis = (record: MslRecord) => {
+    if (record.kind === "课题" || record.kind === "会议") {
+      setRecordKindFilter(record.kind);
+      setView("records");
+      return;
+    }
     setSelectedRecord(record);
     setView("analysis");
   };
 
+  const openRecordModal = (kind?: RecordKind) => {
+    setRecordDraftKind(kind ?? (recordKindFilter === "全部" ? "拜访" : recordKindFilter));
+    setRecordModal(true);
+  };
+
   const addRecord = async (record: MslRecord) => {
     setRecords((current) => [record, ...current]);
-    setSelectedRecord(record);
+    if (record.kind === "拜访" || record.kind === "研究") setSelectedRecord(record);
     setRecordModal(false);
-    setToast("记录已保存，可继续生成医学洞察");
+    setToast(
+      record.kind === "拜访" || record.kind === "研究"
+        ? "记录已保存，可继续生成医学洞察"
+        : record.kind === "课题"
+          ? "课题方案与数据入口已保存"
+          : "会议日程已保存",
+    );
     try {
       await fetch("/api/records", {
         method: "POST",
@@ -486,6 +562,16 @@ export default function MedInsightWorkbench() {
               <span className="nav-count">{records.filter((record) => record.kind === item).length}</span>
             </button>
           ))}
+          <div className="sidebar-divider compact" />
+          <p className="nav-caption">行程工具</p>
+          <button
+            className={`nav-item ${view === "travel" ? "active" : ""}`}
+            onClick={() => setView("travel")}
+          >
+            <span className="nav-glyph travel-glyph">⌁</span>
+            出差行程
+            <span className="nav-count">{trips.length}</span>
+          </button>
           <div className="sidebar-divider" />
           <p className="nav-caption">本月统计</p>
           <div className="sidebar-stats">
@@ -497,7 +583,7 @@ export default function MedInsightWorkbench() {
         <button className="sidebar-library" onClick={() => setView("library")}>
           <span>▤</span> 四步探寻与资料库
         </button>
-        <button className="sidebar-create" onClick={() => setRecordModal(true)}>
+        <button className="sidebar-create" onClick={() => openRecordModal()}>
           ＋ 新增记录
         </button>
       </aside>
@@ -527,7 +613,7 @@ export default function MedInsightWorkbench() {
               records={records}
               experts={experts}
               openAnalysis={openAnalysis}
-              onNewRecord={() => setRecordModal(true)}
+              onNewRecord={() => openRecordModal()}
               goRecords={() => setView("records")}
             />
           )}
@@ -538,7 +624,8 @@ export default function MedInsightWorkbench() {
               kind={recordKindFilter}
               setKind={setRecordKindFilter}
               openAnalysis={openAnalysis}
-              onNewRecord={() => setRecordModal(true)}
+              onNewRecord={openRecordModal}
+              onNotice={setToast}
             />
           )}
           {view === "analysis" && (
@@ -569,6 +656,16 @@ export default function MedInsightWorkbench() {
             />
           )}
           {view === "library" && <LibraryPanel />}
+          {view === "travel" && (
+            <TravelPanel
+              trips={trips}
+              onAdd={(trip) => {
+                setTrips((current) => [trip, ...current]);
+                setToast("出差行程已保存，可继续补充车票与住宿");
+              }}
+              onNotice={setToast}
+            />
+          )}
         </div>
       </main>
 
@@ -582,6 +679,7 @@ export default function MedInsightWorkbench() {
       {recordModal && (
         <RecordModal
           experts={experts}
+          initialKind={recordDraftKind}
           onClose={() => setRecordModal(false)}
           onSave={addRecord}
         />
@@ -792,16 +890,38 @@ function RecordsCenter({
   setKind,
   openAnalysis,
   onNewRecord,
+  onNotice,
 }: {
   records: MslRecord[];
   experts: Expert[];
   kind: "全部" | RecordKind;
   setKind: (kind: "全部" | RecordKind) => void;
   openAnalysis: (record: MslRecord) => void;
-  onNewRecord: () => void;
+  onNewRecord: (kind?: RecordKind) => void;
+  onNotice: (message: string) => void;
 }) {
   const [layout, setLayout] = useState<"列表" | "日历" | "专家">("日历");
   const filtered = kind === "全部" ? records : records.filter((r) => r.kind === kind);
+
+  if (kind === "课题") {
+    return (
+      <ProjectCenter
+        records={filtered}
+        onNew={() => onNewRecord("课题")}
+        onNotice={onNotice}
+      />
+    );
+  }
+
+  if (kind === "会议") {
+    return (
+      <MeetingCenter
+        records={filtered}
+        onNew={() => onNewRecord("会议")}
+        onNotice={onNotice}
+      />
+    );
+  }
 
   return (
     <>
@@ -822,7 +942,7 @@ function RecordsCenter({
           <b>{filtered.length}</b>
         </button>
         <label className="inline-search"><span>⌕</span><input placeholder="搜索专家、医院、记录内容…" /></label>
-        <button className="toolbar-add" onClick={onNewRecord}>＋</button>
+        <button className="toolbar-add" onClick={() => onNewRecord(kind === "全部" ? undefined : kind)}>＋</button>
       </div>
       {layout === "列表" && (
         <div className="record-list">
@@ -844,15 +964,115 @@ function RecordsCenter({
               </button>
             ))}
           </div>
-          <ExpertTimeline records={records.filter((record) => record.expert === "王景川")} openAnalysis={openAnalysis} />
+          <ExpertTimeline records={records.filter((record) => record.kind === "拜访" && record.expert === "王景川")} openAnalysis={openAnalysis} />
         </div>
       )}
     </>
   );
 }
 
+function ProjectCenter({
+  records,
+  onNew,
+  onNotice,
+}: {
+  records: MslRecord[];
+  onNew: () => void;
+  onNotice: (message: string) => void;
+}) {
+  return (
+    <section className="specialized-page project-page">
+      <div className="specialized-title">
+        <div>
+          <span className="section-kicker">PROJECT HUB</span>
+          <h1>课题只保留方案与数据入口</h1>
+          <p>上传 IIT 等课题方案，连接在线表格；进展直接回到原表维护。</p>
+        </div>
+        <button className="primary-button large" onClick={onNew}>＋ 接入课题</button>
+      </div>
+      <div className="project-connect-strip">
+        <button onClick={onNew}><span>↥</span><div><strong>导入课题方案</strong><small>PDF / DOCX · 支持版本更新</small></div></button>
+        <button onClick={() => onNotice("请选择在线表格服务并粘贴共享链接")}><span>⌗</span><div><strong>接入在线表格</strong><small>飞书表格 / 腾讯文档 / Google Sheets</small></div></button>
+      </div>
+      <div className="project-list">
+        {records.map((record) => {
+          const project = record.project;
+          return (
+            <article className="project-row" key={record.id}>
+              <div className="project-file-icon">P</div>
+              <div className="project-main">
+                <div className="project-tags"><span>{project?.studyType ?? "课题"}</span><i>{project?.status ?? "待完善"}</i></div>
+                <h2>{record.title.replace("课题讨论", "")}</h2>
+                <p>{project?.protocolFile ?? "尚未上传方案"}</p>
+              </div>
+              <div className="project-owner"><small>负责人</small><strong>{record.expert}</strong><span>{record.hospital}</span></div>
+              <div className="sheet-link-card">
+                <span>在线数据表</span>
+                <strong>已接入 · 自动同步</strong>
+                <small>最近同步 今天 09:42</small>
+              </div>
+              <div className="project-actions">
+                <button onClick={() => onNotice("已进入方案版本更新")}>更新方案</button>
+                <a href={project?.sheetUrl || "#"} target="_blank" rel="noreferrer">打开表格 ↗</a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function MeetingCenter({
+  records,
+  onNew,
+  onNotice,
+}: {
+  records: MslRecord[];
+  onNew: () => void;
+  onNotice: (message: string) => void;
+}) {
+  return (
+    <section className="specialized-page meeting-page">
+      <div className="specialized-title">
+        <div>
+          <span className="section-kicker">MEETING SCHEDULE</span>
+          <h1>会议只看日程、类型与重点</h1>
+          <p>可直接导入日程文件，不混入拜访目标、专家观念或复访字段。</p>
+        </div>
+        <div className="specialized-actions">
+          <button className="secondary-button large" onClick={() => onNotice("支持导入 ICS、CSV 或日程截图")}>⇧ 导入日程</button>
+          <button className="primary-button large" onClick={onNew}>＋ 新增会议</button>
+        </div>
+      </div>
+      <div className="meeting-summary">
+        <div><strong>{records.length}</strong><span>本月会议</span></div>
+        <div><strong>{records.filter((record) => record.meeting?.meetingType === "科室会").length}</strong><span>科室会</span></div>
+        <div><strong>1</strong><span>待准备材料</span></div>
+      </div>
+      <div className="meeting-agenda">
+        {records.map((record) => (
+          <article className="meeting-row" key={record.id}>
+            <div className="meeting-date"><strong>{record.day}</strong><span>7月 · {record.time}</span></div>
+            <div className="meeting-main">
+              <span className="meeting-type">{record.meeting?.meetingType ?? "学术会议"}</span>
+              <h2>{record.title}</h2>
+              <p><b>重点</b>{record.meeting?.focus ?? record.goal}</p>
+            </div>
+            <div className="meeting-location"><small>地点 / 方式</small><strong>{record.meeting?.location ?? "待补充"}</strong></div>
+            <button className="agenda-file" onClick={() => onNotice(`${record.meeting?.agendaFile ?? "会议日程"} 已就绪`)}>
+              <span>▤</span><div><strong>会议日程</strong><small>{record.meeting?.agendaFile ?? "未上传"}</small></div>
+            </button>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function RecordCard({ record, openAnalysis }: { record: MslRecord; openAnalysis: (record: MslRecord) => void }) {
   const meta = kindMeta[record.kind];
+  const analyzable = record.kind === "拜访" || record.kind === "研究";
   return (
     <article className="record-card">
       <div className="record-date">
@@ -864,18 +1084,36 @@ function RecordCard({ record, openAnalysis }: { record: MslRecord; openAnalysis:
         <div className="record-meta-row">
           <span className="kind-text" style={{ color: meta.color }}>{record.kind}</span>
           <i>·</i>
-          <span>第 {record.visitNo} {recordLanguage[record.kind].sequence}</span>
+          <span>
+            {record.kind === "课题"
+              ? `${record.project?.studyType ?? "课题"} · ${record.project?.status ?? "待完善"}`
+              : record.kind === "会议"
+                ? record.meeting?.meetingType ?? "会议日程"
+                : `第 ${record.visitNo} ${recordLanguage[record.kind].sequence}`}
+          </span>
           <i>·</i>
-          <span>{record.duration}</span>
+          <span>{record.kind === "课题" ? "在线表格已接入" : record.kind === "会议" ? record.meeting?.location : record.duration}</span>
           {record.audio && <span className="audio-badge">◖ 音频已转写</span>}
         </div>
         <h3>{record.title}</h3>
-        <p className="record-expert"><strong>{record.expert} 主任</strong> · {record.hospital} · {record.department}</p>
-        <p className="record-summary">{record.content}</p>
+        {analyzable && <p className="record-expert"><strong>{record.expert} 主任</strong> · {record.hospital} · {record.department}</p>}
+        <p className="record-summary">
+          {record.kind === "课题"
+            ? record.project?.protocolFile
+            : record.kind === "会议"
+              ? `重点：${record.meeting?.focus ?? record.goal}`
+              : record.content}
+        </p>
         <div className="record-bottom">
-          <span className={`tag ${tagClass[record.insightTag]}`}>{record.insightTag}</span>
-          <span className="mini-insight">✦ 已生成医学洞察</span>
-          <button onClick={() => openAnalysis(record)}>查看分析 →</button>
+          {analyzable ? (
+            <>
+              <span className={`tag ${tagClass[record.insightTag]}`}>{record.insightTag}</span>
+              <span className="mini-insight">✦ 已生成医学洞察</span>
+              <button onClick={() => openAnalysis(record)}>查看分析 →</button>
+            </>
+          ) : (
+            <span className="light-record-state">{record.kind === "课题" ? "方案与数据入口已归档" : "日程与重点已归档"}</span>
+          )}
         </div>
       </div>
     </article>
@@ -917,7 +1155,7 @@ function CalendarView({ records, openAnalysis }: { records: MslRecord[]; openAna
               {dayRecords.map((record) => (
                 <button className="calendar-event" onClick={() => openAnalysis(record)} style={{ background: kindMeta[record.kind].soft, color: kindMeta[record.kind].color }} key={record.id}>
                   <i style={{ background: kindMeta[record.kind].color }} />
-                  {record.time} {record.expert}
+                  {record.time} {record.kind === "会议" || record.kind === "课题" ? record.title : record.expert}
                 </button>
               ))}
             </div>
@@ -981,6 +1219,7 @@ function AnalysisPanel({
   const [tab, setTab] = useState<"原始记录" | "文字转写">("文字转写");
   const language = recordLanguage[record.kind];
   const plan = analysisPlans[record.kind];
+  const analysisRecords = records.filter((item) => item.kind === "拜访" || item.kind === "研究");
   const runAnalysis = () => {
     setRunning(true);
     window.setTimeout(() => setRunning(false), 1400);
@@ -1000,7 +1239,7 @@ function AnalysisPanel({
       <div className="analysis-selector">
         <span>当前分析</span>
         <select value={record.id} onChange={(event) => onSelect(records.find((item) => item.id === Number(event.target.value)) ?? record)}>
-          {records.map((item) => <option value={item.id} key={item.id}>{item.date} · {item.expert} · {item.title}</option>)}
+          {analysisRecords.map((item) => <option value={item.id} key={item.id}>{item.date} · {item.expert} · {item.title}</option>)}
         </select>
         <span className="analysis-status">● 分析已完成</span>
       </div>
@@ -1223,6 +1462,104 @@ function LibraryPanel() {
   );
 }
 
+function TravelPanel({
+  trips,
+  onAdd,
+  onNotice,
+}: {
+  trips: Trip[];
+  onAdd: (trip: Trip) => void;
+  onNotice: (message: string) => void;
+}) {
+  const [showModal, setShowModal] = useState(false);
+  const [from, setFrom] = useState("上海");
+  const [to, setTo] = useState("");
+  const [purpose, setPurpose] = useState("");
+  const [startDate, setStartDate] = useState("2026-08-12");
+  const [endDate, setEndDate] = useState("2026-08-13");
+  const [ticketFile, setTicketFile] = useState<File | null>(null);
+  const [hotelFile, setHotelFile] = useState<File | null>(null);
+
+  const submitTrip = (event: FormEvent) => {
+    event.preventDefault();
+    const shortDate = (value: string) => value.slice(5).replace("-", "/");
+    onAdd({
+      id: Date.now(),
+      dateRange: `${shortDate(startDate)} — ${shortDate(endDate)}`,
+      from: from || "待补充",
+      to: to || "待补充",
+      purpose: purpose || "待补充出差事由",
+      status: "待出发",
+      transport: ticketFile?.name || "车票 / 机票待接入",
+      hotel: hotelFile?.name || "住宿待接入",
+    });
+    setShowModal(false);
+  };
+
+  return (
+    <>
+      <PageTitle
+        eyebrow="TRAVEL DESK"
+        title="出差行程"
+        description="把会议或拜访对应的交通、住宿与行程放在一起，记录模块仍保持医学内容本身。"
+        action={<button className="primary-button large" onClick={() => setShowModal(true)}>＋ 新增出差</button>}
+      />
+      <section className="travel-overview">
+        <article className="travel-hero">
+          <div className="travel-hero-top"><span>下一段行程</span><b>{trips[0]?.status}</b></div>
+          <div className="route-line">
+            <div><strong>{trips[0]?.from}</strong><small>出发</small></div>
+            <span><i />⌁<i /></span>
+            <div><strong>{trips[0]?.to}</strong><small>到达</small></div>
+          </div>
+          <h2>{trips[0]?.purpose}</h2>
+          <p>{trips[0]?.dateRange}</p>
+        </article>
+        <article className="travel-connect-card train">
+          <span className="travel-connect-icon">票</span>
+          <div><small>交通凭证</small><strong>{trips[0]?.transport}</strong><p>支持车票、机票订单或行程单</p></div>
+          <button onClick={() => onNotice("交通凭证入口已打开")}>接入 / 更新</button>
+        </article>
+        <article className="travel-connect-card hotel">
+          <span className="travel-connect-icon">住</span>
+          <div><small>住宿信息</small><strong>{trips[0]?.hotel}</strong><p>支持酒店订单、确认函与发票</p></div>
+          <button onClick={() => onNotice("住宿信息入口已打开")}>接入 / 更新</button>
+        </article>
+      </section>
+      <section className="trip-history">
+        <div className="section-head"><div><span className="section-kicker">ALL TRIPS</span><h2>全部行程</h2></div><span>{trips.length} 段</span></div>
+        {trips.map((trip) => (
+          <article className="trip-row" key={trip.id}>
+            <time>{trip.dateRange}</time>
+            <div className="trip-route"><strong>{trip.from}<i>→</i>{trip.to}</strong><span>{trip.purpose}</span></div>
+            <div className="trip-assets"><span>票 {trip.transport}</span><span>住 {trip.hotel}</span></div>
+            <b className={`trip-status ${trip.status === "已完成" ? "done" : ""}`}>{trip.status}</b>
+          </article>
+        ))}
+      </section>
+      {showModal && (
+        <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setShowModal(false)}>
+          <form className="modal compact-modal" onSubmit={submitTrip}>
+            <div className="modal-head"><div><span className="section-kicker">NEW TRIP</span><h2>新增出差行程</h2></div><button type="button" onClick={() => setShowModal(false)}>×</button></div>
+            <div className="form-grid">
+              <label><span>出发地</span><input value={from} onChange={(event) => setFrom(event.target.value)} /></label>
+              <label><span>目的地</span><input value={to} onChange={(event) => setTo(event.target.value)} placeholder="例如：杭州" /></label>
+              <label><span>出发日期</span><input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} /></label>
+              <label><span>返回日期</span><input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} /></label>
+              <label className="full"><span>出差事由</span><input value={purpose} onChange={(event) => setPurpose(event.target.value)} placeholder="关联会议、拜访或课题" /></label>
+            </div>
+            <div className="travel-file-grid">
+              <label className={ticketFile ? "connected" : ""}><input type="file" accept="image/*,.pdf" onChange={(event) => setTicketFile(event.target.files?.[0] ?? null)} /><span>票</span><div><strong>{ticketFile?.name || "导入车票 / 机票"}</strong><small>订单截图、PDF 或电子行程单</small></div></label>
+              <label className={hotelFile ? "connected" : ""}><input type="file" accept="image/*,.pdf" onChange={(event) => setHotelFile(event.target.files?.[0] ?? null)} /><span>住</span><div><strong>{hotelFile?.name || "导入住宿订单"}</strong><small>酒店确认函、订单截图或发票</small></div></label>
+            </div>
+            <div className="modal-foot"><p>行程仅管理交通与住宿，不进入医学洞察。</p><button type="button" className="secondary-button" onClick={() => setShowModal(false)}>取消</button><button className="primary-button large">保存行程</button></div>
+          </form>
+        </div>
+      )}
+    </>
+  );
+}
+
 function PageTitle({
   eyebrow,
   title,
@@ -1244,18 +1581,28 @@ function PageTitle({
 
 function RecordModal({
   experts,
+  initialKind,
   onClose,
   onSave,
 }: {
   experts: Expert[];
+  initialKind: RecordKind;
   onClose: () => void;
   onSave: (record: MslRecord) => void;
 }) {
-  const [kind, setKind] = useState<RecordKind>("拜访");
+  const [kind, setKind] = useState<RecordKind>(initialKind);
   const [expertName, setExpertName] = useState(experts[0]?.name ?? "");
   const [content, setContent] = useState("");
   const [goal, setGoal] = useState("");
+  const [title, setTitle] = useState("");
   const [audioFile, setAudioFile] = useState<File | null>(null);
+  const [projectType, setProjectType] = useState("IIT");
+  const [protocolFile, setProtocolFile] = useState<File | null>(null);
+  const [sheetUrl, setSheetUrl] = useState("");
+  const [meetingType, setMeetingType] = useState("科室会");
+  const [meetingFocus, setMeetingFocus] = useState("");
+  const [meetingLocation, setMeetingLocation] = useState("");
+  const [agendaFile, setAgendaFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const expert = experts.find((item) => item.name === expertName) ?? experts[0];
   const language = recordLanguage[kind];
@@ -1263,7 +1610,7 @@ function RecordModal({
     event.preventDefault();
     setUploading(true);
     let audioKey = audioFile?.name ?? "";
-    if (audioFile) {
+    if (audioFile && kind === "拜访") {
       try {
         const form = new FormData();
         form.append("audio", audioFile);
@@ -1275,50 +1622,115 @@ function RecordModal({
       }
     }
     const id = Date.now();
+    const isInsightRecord = kind === "拜访" || kind === "研究";
+    const recordTitle =
+      kind === "课题"
+        ? title || `${projectType} 课题`
+        : kind === "会议"
+          ? title || "未命名会议"
+          : `${kind} · ${goal || "待完善主题"}`;
     onSave({
       id,
       kind,
       date: "2026-07-31",
       day: 31,
       time: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false }),
-      expert: expertName || "待补充专家",
-      hospital: expert?.hospital ?? "待补充医院",
-      department: expert?.department ?? "待补充科室",
-      title: `${kind} · ${goal || "待完善主题"}`,
-      goal: goal || `待补充${language.goal}`,
-      content: content || `音频已上传，等待自动转写后补充${language.content}。`,
-      insight: "点击“生成医学洞察”，系统将按原因、专家观念与可行动计划进行分析。",
+      expert: kind === "会议" ? "会议日程" : expertName || "待补充负责人",
+      hospital: kind === "会议" ? meetingLocation || "待补充地点" : expert?.hospital ?? "待补充医院",
+      department: kind === "会议" ? meetingType : expert?.department ?? "待补充科室",
+      title: recordTitle,
+      goal: kind === "会议" ? meetingFocus || "待补充会议重点" : goal || `待补充${language.goal}`,
+      content:
+        kind === "课题"
+          ? `${protocolFile?.name || "方案待上传"}${sheetUrl ? "；在线表格已接入" : "；在线表格待接入"}`
+          : kind === "会议"
+            ? meetingFocus || "待补充会议重点"
+            : content || (audioFile ? `音频已上传，等待自动转写后补充${language.content}。` : `待补充${language.content}。`),
+      insight: isInsightRecord ? "点击“生成医学洞察”，系统将按原因、专家观念与可行动计划进行分析。" : "",
       insightTag: "待跟进",
       visitNo: kind === "拜访" ? (expert?.visits ?? 0) + 1 : 1,
       duration: "待补充",
-      audio: audioKey || undefined,
+      audio: kind === "拜访" ? audioKey || undefined : undefined,
+      project:
+        kind === "课题"
+          ? {
+              studyType: projectType,
+              protocolFile: protocolFile?.name || "方案待上传",
+              sheetUrl,
+              status: "新建",
+            }
+          : undefined,
+      meeting:
+        kind === "会议"
+          ? {
+              meetingType,
+              location: meetingLocation || "待补充地点",
+              agendaFile: agendaFile?.name || "日程待上传",
+              focus: meetingFocus || "待补充会议重点",
+            }
+          : undefined,
     });
     setUploading(false);
   };
   return (
     <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <form className="modal" onSubmit={submit}>
-        <div className="modal-head"><div><span className="section-kicker">NEW RECORD</span><h2>记录一次医学交流</h2></div><button type="button" onClick={onClose}>×</button></div>
+        <div className="modal-head"><div><span className="section-kicker">NEW RECORD</span><h2>{kind === "课题" ? "接入课题方案" : kind === "会议" ? "新增会议日程" : kind === "研究" ? "新增研究记录" : "记录一次专家拜访"}</h2></div><button type="button" onClick={onClose}>×</button></div>
         <label className="form-label">记录板块</label>
         <div className="kind-picker">
           {(["拜访", "课题", "研究", "会议"] as RecordKind[]).map((item) => <button type="button" className={kind === item ? "active" : ""} onClick={() => setKind(item)} key={item}><span style={{ background: kindMeta[item].soft, color: kindMeta[item].color }}>{kindMeta[item].glyph}</span>{item}</button>)}
         </div>
-        <div className="form-grid">
-          <label><span>日期与时间</span><input type="datetime-local" defaultValue="2026-07-31T10:30" /></label>
-          <label><span>专家</span><select value={expertName} onChange={(event) => setExpertName(event.target.value)}>{experts.map((item) => <option key={item.id}>{item.name}</option>)}</select></label>
-          <label className="full"><span>{language.goal}</span><input value={goal} onChange={(event) => setGoal(event.target.value)} placeholder={`${language.goal}：希望验证、推进或解决什么？`} /></label>
-        </div>
-        <label className="form-label">{language.content}</label>
-        <div className="content-tabs">
-          <textarea value={content} onChange={(event) => setContent(event.target.value)} placeholder="手动记录专家原话、临床观察、顾虑、证据需求与约定事项…" />
-          <label className={`audio-drop ${audioFile ? "has-file" : ""}`}>
-            <input type="file" accept="audio/*" onChange={(event) => setAudioFile(event.target.files?.[0] ?? null)} />
-            <span>{audioFile ? "✓" : "◖"}</span>
-            <strong>{audioFile?.name || `导入${kind}音频`}</strong>
-            <small>{audioFile ? "保存后进入转写队列" : "支持 MP3、M4A、WAV，自动生成文字版本"}</small>
-          </label>
-        </div>
-        <div className="modal-foot"><p>原始记录与后续分析结果将同时保留。</p><button type="button" className="secondary-button" onClick={onClose}>取消</button><button className="primary-button large" disabled={uploading}>{uploading ? "正在上传音频…" : "保存并继续分析 →"}</button></div>
+        {kind === "课题" ? (
+          <>
+            <div className="form-grid project-form-grid">
+              <label><span>课题名称</span><input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="例如：BZD 转换病例系列" /></label>
+              <label><span>课题类型</span><select value={projectType} onChange={(event) => setProjectType(event.target.value)}><option>IIT</option><option>RWS</option><option>病例系列</option><option>其他</option></select></label>
+              <label><span>负责人 / PI</span><select value={expertName} onChange={(event) => setExpertName(event.target.value)}>{experts.map((item) => <option key={item.id}>{item.name}</option>)}</select></label>
+              <label><span>在线表格链接</span><input type="url" value={sheetUrl} onChange={(event) => setSheetUrl(event.target.value)} placeholder="粘贴飞书、腾讯文档或 Google Sheets 链接" /></label>
+            </div>
+            <label className={`file-connect-box ${protocolFile ? "connected" : ""}`}>
+              <input type="file" accept=".pdf,.doc,.docx" onChange={(event) => setProtocolFile(event.target.files?.[0] ?? null)} />
+              <span>{protocolFile ? "✓" : "↥"}</span>
+              <div><strong>{protocolFile?.name || "导入课题方案"}</strong><small>{protocolFile ? "方案已就绪，可保存" : "PDF / DOCX · 后续可继续更新版本"}</small></div>
+            </label>
+          </>
+        ) : kind === "会议" ? (
+          <>
+            <div className="form-grid">
+              <label><span>会议名称</span><input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="填写会议名称" /></label>
+              <label><span>日期与时间</span><input type="datetime-local" defaultValue="2026-07-31T10:30" /></label>
+              <label><span>会议类型</span><select value={meetingType} onChange={(event) => setMeetingType(event.target.value)}><option>科室会</option><option>学术年会</option><option>区域会</option><option>内部会</option><option>线上会</option></select></label>
+              <label><span>地点 / 会议方式</span><input value={meetingLocation} onChange={(event) => setMeetingLocation(event.target.value)} placeholder="会场、城市或线上链接" /></label>
+              <label className="full"><span>会议重点</span><input value={meetingFocus} onChange={(event) => setMeetingFocus(event.target.value)} placeholder="本次需要关注或准备的重点" /></label>
+            </div>
+            <label className={`file-connect-box ${agendaFile ? "connected" : ""}`}>
+              <input type="file" accept=".ics,.csv,.pdf,image/*" onChange={(event) => setAgendaFile(event.target.files?.[0] ?? null)} />
+              <span>{agendaFile ? "✓" : "↥"}</span>
+              <div><strong>{agendaFile?.name || "导入会议日程"}</strong><small>支持 ICS、CSV、PDF 或日程截图</small></div>
+            </label>
+          </>
+        ) : (
+          <>
+            <div className="form-grid">
+              <label><span>日期与时间</span><input type="datetime-local" defaultValue="2026-07-31T10:30" /></label>
+              <label><span>专家</span><select value={expertName} onChange={(event) => setExpertName(event.target.value)}>{experts.map((item) => <option key={item.id}>{item.name}</option>)}</select></label>
+              <label className="full"><span>{language.goal}</span><input value={goal} onChange={(event) => setGoal(event.target.value)} placeholder={`${language.goal}：希望验证、推进或解决什么？`} /></label>
+            </div>
+            <label className="form-label">{language.content}</label>
+            <div className={`content-tabs ${kind === "研究" ? "single" : ""}`}>
+              <textarea value={content} onChange={(event) => setContent(event.target.value)} placeholder={kind === "研究" ? "记录研究问题、证据结论、局限与专家判断…" : "手动记录专家原话、临床观察、顾虑、证据需求与约定事项…"} />
+              {kind === "拜访" && (
+                <label className={`audio-drop ${audioFile ? "has-file" : ""}`}>
+                  <input type="file" accept="audio/*" onChange={(event) => setAudioFile(event.target.files?.[0] ?? null)} />
+                  <span>{audioFile ? "✓" : "◖"}</span>
+                  <strong>{audioFile?.name || "导入拜访音频"}</strong>
+                  <small>{audioFile ? "保存后进入转写队列" : "支持 MP3、M4A、WAV，自动生成文字版本"}</small>
+                </label>
+              )}
+            </div>
+          </>
+        )}
+        <div className="modal-foot"><p>{kind === "课题" ? "这里只保留方案、负责人和在线数据入口。" : kind === "会议" ? "会议不生成拜访目标或复访内容。" : "原始记录与后续分析结果将同时保留。"}</p><button type="button" className="secondary-button" onClick={onClose}>取消</button><button className="primary-button large" disabled={uploading}>{uploading ? "正在保存…" : kind === "课题" ? "保存课题入口" : kind === "会议" ? "保存会议日程" : "保存并继续分析 →"}</button></div>
       </form>
     </div>
   );
