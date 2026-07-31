@@ -1,6 +1,13 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0A1E3F",
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();
@@ -23,6 +30,15 @@ export async function generateMetadata(): Promise<Metadata> {
       template: "%s · MedInsight",
     },
     description,
+    manifest: "/manifest.webmanifest",
+    appleWebApp: {
+      capable: true,
+      title: "MedInsight",
+      statusBarStyle: "default",
+    },
+    formatDetection: {
+      telephone: false,
+    },
     icons: {
       icon: "/logo-whale-v2.png",
       shortcut: "/logo-whale-v2.png",

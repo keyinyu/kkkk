@@ -682,6 +682,13 @@ export default function MedInsightWorkbench() {
       </aside>
 
       <main className="main-stage">
+        <header className="mobile-header">
+          <button className="mobile-brand" onClick={() => { setRecordKindFilter("全部"); setView("records"); }} aria-label="返回记录首页">
+            <img src="/logo-whale-v2.png" alt="" />
+            <span><strong>MedInsight</strong><small>MSL 医学工作台</small></span>
+          </button>
+          <button className="mobile-header-add" onClick={() => openRecordModal()} aria-label="新增记录">＋</button>
+        </header>
         <header className="topbar">
           <div className="top-segmented" aria-label="功能导航">
             {navItems.map((item) => (
@@ -701,6 +708,15 @@ export default function MedInsightWorkbench() {
         </header>
 
         <div className={`page-wrap ${view === "records" ? "record-page-wrap" : ""}`}>
+          {view === "records" && (
+            <MobileKindStrip
+              current={recordKindFilter}
+              onChange={(kind) => {
+                setRecordKindFilter(kind);
+                setView("records");
+              }}
+            />
+          )}
           {view === "overview" && (
             <Overview
               records={records}
@@ -766,6 +782,14 @@ export default function MedInsightWorkbench() {
         </div>
       </main>
 
+      <nav className="mobile-nav" aria-label="手机主导航">
+        <button className={view === "records" ? "active" : ""} onClick={() => { setRecordKindFilter("全部"); setView("records"); }}><span>▣</span><small>记录</small></button>
+        <button className={view === "analysis" ? "active" : ""} onClick={() => setView("analysis")}><span>✦</span><small>分析</small></button>
+        <button className="mobile-create" onClick={() => openRecordModal()} aria-label="新增记录"><span>＋</span></button>
+        <button className={view === "experts" ? "active" : ""} onClick={() => setView("experts")}><span>♧</span><small>专家</small></button>
+        <button className={view === "travel" ? "active" : ""} onClick={() => setView("travel")}><span>⌁</span><small>行程</small></button>
+      </nav>
+
       <input
         ref={fileInput}
         type="file"
@@ -800,6 +824,24 @@ export default function MedInsightWorkbench() {
       )}
       {toast && <div className="toast">✓ {toast}</div>}
     </div>
+  );
+}
+
+function MobileKindStrip({
+  current,
+  onChange,
+}: {
+  current: "全部" | RecordKind;
+  onChange: (kind: "全部" | RecordKind) => void;
+}) {
+  return (
+    <nav className="mobile-kind-strip" aria-label="记录类型">
+      {(["全部", "拜访", "课题", "研究", "会议"] as const).map((item) => (
+        <button className={current === item ? "active" : ""} onClick={() => onChange(item)} key={item}>
+          {item}
+        </button>
+      ))}
+    </nav>
   );
 }
 

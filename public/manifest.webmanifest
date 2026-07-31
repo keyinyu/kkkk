@@ -1,0 +1,18 @@
+{
+  "name": "MedInsight MSL 医学洞察工作台",
+  "short_name": "MedInsight",
+  "description": "面向医学联络官的记录、洞察、专家与行程工作台。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F4F7FB",
+  "theme_color": "#0A1E3F",
+  "icons": [
+    {
+      "src": "/logo-whale-v2.png",
+      "sizes": "1250x1250",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

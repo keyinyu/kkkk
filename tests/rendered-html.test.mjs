@@ -5,11 +5,12 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 
 test("builds the MedInsight MSL workbench surface", async () => {
-  const [page, workbench, css, hosting] = await Promise.all([
+  const [page, workbench, css, hosting, manifest] = await Promise.all([
     readFile(new URL("app/page.tsx", root), "utf8"),
     readFile(new URL("app/medinsight-workbench.tsx", root), "utf8"),
     readFile(new URL("app/globals.css", root), "utf8"),
     readFile(new URL("dist/.openai/hosting.json", root), "utf8"),
+    readFile(new URL("dist/client/manifest.webmanifest", root), "utf8"),
   ]);
 
   assert.match(page, /MedInsightWorkbench/);
@@ -24,6 +25,10 @@ test("builds the MedInsight MSL workbench surface", async () => {
   assert.match(workbench, /确认删除/);
   assert.match(workbench, /logo-whale-v2\.png/);
   assert.doesNotMatch(workbench, /brand-cross/);
+  assert.match(workbench, /手机主导航/);
+  assert.match(css, /\.mobile-header/);
+  assert.match(css, /env\(safe-area-inset-bottom\)/);
+  assert.match(manifest, /"display": "standalone"/);
   assert.match(workbench, /基于 · 原因/);
   assert.match(workbench, /专家认为 · 观念/);
   assert.match(workbench, /因此我们可以 · 行动/);
