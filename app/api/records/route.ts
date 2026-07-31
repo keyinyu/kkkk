@@ -29,6 +29,7 @@ type StoredRecord = {
   audio_key: string | null;
   transcript_status: string;
   created_at: string;
+  details_json: string | null;
 };
 
 function getDatabase(): Database | null {
@@ -67,6 +68,23 @@ async function ensureRecordsTable(database: Database) {
     database.prepare(
       "CREATE INDEX IF NOT EXISTS records_owner_date_idx ON records (owner, date DESC)",
     ),
+    database.prepare(
+      `CREATE TABLE IF NOT EXISTS record_details (
+        id TEXT NOT NULL,
+        owner TEXT NOT NULL,
+        details_json TEXT NOT NULL DEFAULT '{}',
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (id, owner)
+      )`,
+    ),
+    database.prepare(
+      `CREATE TABLE IF NOT EXISTS record_deletions (
+        id TEXT NOT NULL,
+        owner TEXT NOT NULL,
+        deleted_at TEXT NOT NULL,
+        PRIMARY KEY (id, owner)
+      )`,
+    ),
   ]);
 }
 
@@ -74,16 +92,35 @@ export async function GET(request: Request) {
   const database = getDatabase();
   if (!database) return Response.json({ records: [] });
   await ensureRecordsTable(database);
+  const owner = ownerFrom(request);
   const result = await database
     .prepare(
-      `SELECT id, kind, date, time, expert, hospital, department, title,
-        goal, content, insight, insight_tag, visit_no, duration, audio_key,
-        transcript_status, created_at
-       FROM records WHERE owner = ? ORDER BY date DESC, time DESC LIMIT 200`,
+      `SELECT r.id, r.kind, r.date, r.time, r.expert, r.hospital, r.department,
+        r.title, r.goal, r.content, r.insight, r.insight_tag, r.visit_no,
+        r.duration, r.audio_key, r.transcript_status, r.created_at,
+        d.details_json
+       FROM records r
+       LEFT JOIN record_details d ON d.id = r.id AND d.owner = r.owner
+       WHERE r.owner = ? ORDER BY r.date DESC, r.time DESC LIMIT 200`,
     )
-    .bind(ownerFrom(request))
+    .bind(owner)
     .all<StoredRecord>();
-  return Response.json({ records: result.results });
+  const deletions = await database
+    .prepare("SELECT id FROM record_deletions WHERE owner = ?")
+    .bind(owner)
+    .all<{ id: string }>();
+  return Response.json({
+    records: result.results.map((record) => {
+      let details: Record<string, unknown> = {};
+      try {
+        details = record.details_json ? JSON.parse(record.details_json) : {};
+      } catch {
+        details = {};
+      }
+      return { ...record, details };
+    }),
+    deletedIds: deletions.results.map((item) => item.id),
+  });
 }
 
 export async function POST(request: Request) {
@@ -94,18 +131,23 @@ export async function POST(request: Request) {
   await ensureRecordsTable(database);
   const body = (await request.json()) as Record<string, unknown>;
   const id = String(body.id ?? crypto.randomUUID());
+  const owner = ownerFrom(request);
   const audioKey = typeof body.audio === "string" ? body.audio : null;
-  await database
-    .prepare(
+  const now = new Date().toISOString();
+  const detailsJson = JSON.stringify({
+    project: body.project ?? null,
+    meeting: body.meeting ?? null,
+  });
+  await database.batch([
+    database.prepare(
       `INSERT OR REPLACE INTO records (
         id, owner, kind, date, time, expert, hospital, department, title, goal,
         content, insight, insight_tag, visit_no, duration, audio_key,
         transcript_status, created_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .bind(
+    ).bind(
       id,
-      ownerFrom(request),
+      owner,
       String(body.kind ?? "拜访"),
       String(body.date ?? ""),
       String(body.time ?? ""),
@@ -121,8 +163,39 @@ export async function POST(request: Request) {
       String(body.duration ?? "待补充"),
       audioKey,
       audioKey ? "queued" : "not_required",
-      new Date().toISOString(),
-    )
-    .run();
+      now,
+    ),
+    database
+      .prepare(
+        `INSERT OR REPLACE INTO record_details (id, owner, details_json, updated_at)
+         VALUES (?, ?, ?, ?)`,
+      )
+      .bind(id, owner, detailsJson, now),
+    database
+      .prepare("DELETE FROM record_deletions WHERE id = ? AND owner = ?")
+      .bind(id, owner),
+  ]);
   return Response.json({ saved: true, id });
+}
+
+export async function DELETE(request: Request) {
+  const database = getDatabase();
+  const id = new URL(request.url).searchParams.get("id");
+  if (!id) return Response.json({ deleted: false, error: "missing_id" }, { status: 400 });
+  if (!database) {
+    return Response.json({ deleted: false, preview: true }, { status: 202 });
+  }
+  await ensureRecordsTable(database);
+  const owner = ownerFrom(request);
+  await database.batch([
+    database.prepare("DELETE FROM records WHERE id = ? AND owner = ?").bind(id, owner),
+    database.prepare("DELETE FROM record_details WHERE id = ? AND owner = ?").bind(id, owner),
+    database
+      .prepare(
+        `INSERT OR REPLACE INTO record_deletions (id, owner, deleted_at)
+         VALUES (?, ?, ?)`,
+      )
+      .bind(id, owner, new Date().toISOString()),
+  ]);
+  return Response.json({ deleted: true, id });
 }

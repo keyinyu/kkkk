@@ -20,6 +20,10 @@ test("builds the MedInsight MSL workbench surface", async () => {
   assert.match(workbench, /会议只看日程、类型与重点/);
   assert.match(workbench, /出差行程/);
   assert.match(workbench, /导入车票 \/ 机票/);
+  assert.match(workbench, /修改记录/);
+  assert.match(workbench, /确认删除/);
+  assert.match(workbench, /logo-whale-v2\.png/);
+  assert.doesNotMatch(workbench, /brand-cross/);
   assert.match(workbench, /基于 · 原因/);
   assert.match(workbench, /专家认为 · 观念/);
   assert.match(workbench, /因此我们可以 · 行动/);
@@ -31,7 +35,8 @@ test("builds the MedInsight MSL workbench surface", async () => {
 
   await Promise.all([
     access(new URL("dist/server/index.js", root)),
-    access(new URL("dist/client/og.png", root)),
+    access(new URL("dist/client/og-whale-v2.png", root)),
+    access(new URL("dist/client/logo-whale-v2.png", root)),
     access(new URL("dist/.openai/drizzle/0000_groovy_donald_blake.sql", root)),
   ]);
 });

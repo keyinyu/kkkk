@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const experts = sqliteTable("experts", {
   id: text("id").primaryKey(),
@@ -33,3 +33,24 @@ export const records = sqliteTable("records", {
   transcriptStatus: text("transcript_status").notNull().default("not_required"),
   createdAt: text("created_at").notNull(),
 });
+
+export const recordDetails = sqliteTable(
+  "record_details",
+  {
+    id: text("id").notNull(),
+    owner: text("owner").notNull(),
+    detailsJson: text("details_json").notNull().default("{}"),
+    updatedAt: text("updated_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.id, table.owner] })],
+);
+
+export const recordDeletions = sqliteTable(
+  "record_deletions",
+  {
+    id: text("id").notNull(),
+    owner: text("owner").notNull(),
+    deletedAt: text("deleted_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.id, table.owner] })],
+);

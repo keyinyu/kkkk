@@ -24,8 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description,
     icons: {
-      icon: "/logo.png",
-      shortcut: "/logo.png",
+      icon: "/logo-whale-v2.png",
+      shortcut: "/logo-whale-v2.png",
     },
     openGraph: {
       title,
@@ -33,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
       images: [
         {
-          url: new URL("/og.png", origin).toString(),
+          url: new URL("/og-whale-v2.png", origin).toString(),
           width: 1200,
           height: 630,
           alt: "MedInsight — 让每次医学交流，都形成下一步",
@@ -44,7 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
-      images: [new URL("/og.png", origin).toString()],
+      images: [new URL("/og-whale-v2.png", origin).toString()],
     },
   };
 }
