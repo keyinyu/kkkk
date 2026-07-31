@@ -1544,6 +1544,27 @@ textarea:focus-visible {
   font-size: 8px;
 }
 
+.calendar-legend {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-left: auto;
+}
+
+.calendar-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #8f887f;
+  font-size: 8px;
+}
+
+.calendar-legend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
 .calendar-head .today-button {
   min-width: 62px;
   height: 34px;
@@ -3225,6 +3246,9 @@ textarea:focus-visible {
     font-size: 15px;
   }
   .calendar-scope {
+    display: none;
+  }
+  .calendar-legend {
     display: none;
   }
   .logic-chain {

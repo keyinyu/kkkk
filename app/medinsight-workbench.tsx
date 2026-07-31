@@ -189,6 +189,116 @@ const kindMeta: Record<RecordKind, { color: string; soft: string; glyph: string 
   会议: { color: "#aa8b68", soft: "#f3ece4", glyph: "M" },
 };
 
+const recordLanguage: Record<
+  RecordKind,
+  {
+    goal: string;
+    content: string;
+    cycle: string;
+    nextGoal: string;
+    materials: string;
+    sequence: string;
+  }
+> = {
+  拜访: {
+    goal: "拜访前目标",
+    content: "拜访结束记录",
+    cycle: "下次拜访周期",
+    nextGoal: "下次拜访目标",
+    materials: "建议携带资料",
+    sequence: "次拜访",
+  },
+  课题: {
+    goal: "课题阶段目标",
+    content: "课题进展记录",
+    cycle: "下次推进节点",
+    nextGoal: "下一阶段目标",
+    materials: "建议准备材料",
+    sequence: "次课题沟通",
+  },
+  研究: {
+    goal: "研究问题与目标",
+    content: "研究与证据记录",
+    cycle: "下次更新周期",
+    nextGoal: "下一步研究目标",
+    materials: "建议补充文献或数据",
+    sequence: "次研究交流",
+  },
+  会议: {
+    goal: "会议目标",
+    content: "会议纪要",
+    cycle: "会后跟进周期",
+    nextGoal: "会后行动目标",
+    materials: "建议会议资料",
+    sequence: "次会议记录",
+  },
+};
+
+const analysisPlans: Record<
+  RecordKind,
+  {
+    reason: string;
+    belief: string;
+    action: string;
+    gapTitle: string;
+    accepted: string;
+    concern: string;
+    evidence: string;
+    cycle: string;
+    nextGoal: string;
+    materials: string[];
+  }
+> = {
+  拜访: {
+    reason: "科室准入需要兼顾证据层级、临床适用人群与院内决策效率。",
+    belief: "OSA 全严重度证据与真实世界反馈必须形成可快速审阅的完整证据链。",
+    action: "准备一页式准入循证包，并邀请专家共同确认核心终点与证据局限。",
+    gapTitle: "接受呼吸安全价值，尚未接受当前证据表达方式",
+    accepted: "呼吸安全是 OSA 共病失眠的重要未满足需求",
+    concern: "小样本研究不足以直接支撑院内准入",
+    evidence: "全严重度整合、真实世界反馈、局限性说明",
+    cycle: "2 周后 · 08/14",
+    nextGoal: "请专家共同审阅准入循证包结构，确认药事会最关心的 3 个终点。",
+    materials: ["OSA 全严重度证据摘要", "真实世界反馈模板", "一页式药事会循证包"],
+  },
+  课题: {
+    reason: "病例系列能否落地，取决于减量过程、依从性与戒断症状是否被标准化记录。",
+    belief: "BWSQ、ISI、原药减量比例及转换完成率应构成课题的核心观察框架。",
+    action: "先用三阶段访视表开展 5 例可行性观察，再据此优化正式课题方案。",
+    gapTitle: "认可课题方向，仍需降低真实世界执行负担",
+    accepted: "延迟交叉减量法具有临床观察价值",
+    concern: "患者依从性和戒断症状记录可能不完整",
+    evidence: "简化访视表、量表使用说明、可行性样本反馈",
+    cycle: "10 天后 · 08/10",
+    nextGoal: "确认三阶段访视表字段，并敲定首批 5 例纳入与随访流程。",
+    materials: ["课题概念书", "三阶段访视表", "BWSQ / ISI 量表说明"],
+  },
+  研究: {
+    reason: "老年失眠用药决策优先考虑跌倒、认知、多重用药与相互作用的可管理性。",
+    belief: "仅用年龄亚组数据不足以完成风险判断，需要真实世界资料与相互作用速查。",
+    action: "将安全证据整理成风险分层清单，并补充 CYP3A4 与老年人群真实世界资料。",
+    gapTitle: "关注安全性，但证据需转化为临床风险管理工具",
+    accepted: "老年患者需要区别于一般成人的安全性讨论",
+    concern: "年龄亚组不能覆盖多病共存与多重用药情境",
+    evidence: "跌倒、认知、相互作用及真实世界老年人群数据",
+    cycle: "3 周后 · 08/21",
+    nextGoal: "验证风险分层清单是否覆盖老年科最常见的用药决策场景。",
+    materials: ["老年安全性文献表", "CYP3A4 相互作用速查", "风险分层清单"],
+  },
+  会议: {
+    reason: "精神科医生首先关注新增助眠方案是否会干扰既有抗抑郁治疗。",
+    belief: "联用安全性是接受新机制的前置条件，且需要可追溯的研究全文支持。",
+    action: "会后发送西酞普兰联用研究，并围绕 1–2 例临床观察安排小范围复盘。",
+    gapTitle: "已形成共同关注点，等待会后证据闭环",
+    accepted: "共病失眠是精神科与睡眠科的共同管理问题",
+    concern: "新增治疗是否影响现有抗抑郁方案",
+    evidence: "联用 PK 研究全文、长期安全性资料、临床观察反馈",
+    cycle: "1 周内 · 08/07",
+    nextGoal: "完成会后资料回传，并确认下一次小范围病例讨论的专家与问题清单。",
+    materials: ["西酞普兰联用研究全文", "会议问题清单", "病例反馈模板"],
+  },
+};
+
 const tagClass: Record<ExpertTag | InsightTag, string> = {
   KOL: "tag-kol",
   新增KOL: "tag-new-kol",
@@ -231,7 +341,7 @@ function Logo() {
 
 export default function MedInsightWorkbench() {
   const [view, setView] = useState<View>("records");
-  const [recordKindFilter, setRecordKindFilter] = useState<"全部" | RecordKind>("拜访");
+  const [recordKindFilter, setRecordKindFilter] = useState<"全部" | RecordKind>("全部");
   const [records, setRecords] = useState<MslRecord[]>(recordsSeed);
   const [experts, setExperts] = useState<Expert[]>(expertsSeed);
   const [selectedRecord, setSelectedRecord] = useState<MslRecord>(recordsSeed[0]);
@@ -320,7 +430,7 @@ export default function MedInsightWorkbench() {
   };
 
   const exportRecords = () => {
-    const header = ["类型", "日期", "时间", "专家", "医院", "科室", "拜访前目标", "原始记录", "医学洞察", "洞察标签"];
+    const header = ["类型", "日期", "时间", "专家", "医院", "科室", "目标", "原始记录", "医学洞察", "洞察标签"];
     const rows = records.map((record) => [
       record.kind,
       record.date,
@@ -351,6 +461,17 @@ export default function MedInsightWorkbench() {
         <Logo />
         <nav className="main-nav" aria-label="主导航">
           <p className="nav-caption">记录模块</p>
+          <button
+            className={`nav-item all-records ${view === "records" && recordKindFilter === "全部" ? "active" : ""}`}
+            onClick={() => {
+              setRecordKindFilter("全部");
+              setView("records");
+            }}
+          >
+            <span className="nav-glyph">◎</span>
+            全部记录
+            <span className="nav-count">{records.length}</span>
+          </button>
           {(["拜访", "课题", "研究", "会议"] as RecordKind[]).map((item) => (
             <button
               key={item}
@@ -743,7 +864,7 @@ function RecordCard({ record, openAnalysis }: { record: MslRecord; openAnalysis:
         <div className="record-meta-row">
           <span className="kind-text" style={{ color: meta.color }}>{record.kind}</span>
           <i>·</i>
-          <span>第 {record.visitNo} 次交流</span>
+          <span>第 {record.visitNo} {recordLanguage[record.kind].sequence}</span>
           <i>·</i>
           <span>{record.duration}</span>
           {record.audio && <span className="audio-badge">◖ 音频已转写</span>}
@@ -776,7 +897,12 @@ function CalendarView({ records, openAnalysis }: { records: MslRecord[]; openAna
           <strong>2026年7月</strong>
           <button aria-label="下个月">›</button>
         </div>
-        <span className="calendar-scope">当前视图共 {records.length} 条记录</span>
+        <div className="calendar-legend" aria-label="四类记录图例">
+          {(["拜访", "课题", "研究", "会议"] as RecordKind[]).map((item) => (
+            <span key={item}><i style={{ background: kindMeta[item].color }} />{item}</span>
+          ))}
+        </div>
+        <span className="calendar-scope">当前视图 {records.length} 条</span>
         <button className="today-button">今天</button>
       </div>
       <div className="calendar-week">
@@ -853,6 +979,8 @@ function AnalysisPanel({
 }) {
   const [running, setRunning] = useState(false);
   const [tab, setTab] = useState<"原始记录" | "文字转写">("文字转写");
+  const language = recordLanguage[record.kind];
+  const plan = analysisPlans[record.kind];
   const runAnalysis = () => {
     setRunning(true);
     window.setTimeout(() => setRunning(false), 1400);
@@ -886,19 +1014,19 @@ function AnalysisPanel({
           <div className="source-meta">
             <div className="record-kind-mark" style={{ background: kindMeta[record.kind].soft, color: kindMeta[record.kind].color }}>{kindMeta[record.kind].glyph}</div>
             <div>
-              <strong>{record.expert} 主任 · 第 {record.visitNo} 次{record.kind}</strong>
+              <strong>{record.expert} 主任 · 第 {record.visitNo} {language.sequence}</strong>
               <span>{record.date} {record.time} · {record.hospital}</span>
             </div>
             {record.audio && <button className="audio-player">▶ 00:00 / 36:18</button>}
           </div>
           <div className="previsit-goal">
-            <span>拜访前目标</span>
+            <span>{language.goal}</span>
             <p>{record.goal}</p>
           </div>
           <div className="transcript">
             {tab === "原始记录" ? (
               <p>{record.content}</p>
-            ) : (
+            ) : record.id === 1 ? (
               <>
                 <div className="speaker"><span>MSL</span><time>10:31</time></div>
                 <p>王主任您好，上次咱们聊到 OSA 患者用药的两难，您提到价格和准入证据的问题。我回去做了准备，今天想针对这两点再听听您的判断。</p>
@@ -909,6 +1037,12 @@ function AnalysisPanel({
                 <div className="speaker expert"><span>王景川</span><time>10:44</time></div>
                 <p>会。但别做成厚厚一摞资料。药事会需要快速看懂：目标患者是谁、传统方案为什么受限、关键终点是什么、证据的局限在哪里。你们如果能做成一页式，我愿意先帮你看。</p>
                 <div className="highlight-quote">“别做成厚厚一摞资料。药事会需要快速看懂，也要写清证据局限。”</div>
+              </>
+            ) : (
+              <>
+                <div className="speaker expert"><span>{record.expert}</span><time>{record.time}</time></div>
+                <p>{record.content}</p>
+                <div className="highlight-quote">已从{language.content}中识别专家观念、顾虑、证据需求与后续承诺。</div>
               </>
             )}
           </div>
@@ -922,11 +1056,11 @@ function AnalysisPanel({
               <span className="confidence">置信度 92%</span>
             </div>
             <div className="logic-chain">
-              <div className="logic-step reason"><span>01</span><small>基于 · 原因</small><p>科室准入需要兼顾证据层级、临床适用人群与院内决策效率。</p></div>
+              <div className="logic-step reason"><span>01</span><small>基于 · 原因</small><p>{plan.reason}</p></div>
               <div className="logic-arrow">→</div>
-              <div className="logic-step belief"><span>02</span><small>专家认为 · 观念</small><p>OSA 全严重度证据与真实世界反馈必须形成可快速审阅的完整证据链。</p></div>
+              <div className="logic-step belief"><span>02</span><small>专家认为 · 观念</small><p>{plan.belief}</p></div>
               <div className="logic-arrow">→</div>
-              <div className="logic-step action"><span>03</span><small>因此我们可以 · 行动</small><p>准备一页式准入循证包，并邀请专家共同确认核心终点与证据局限。</p></div>
+              <div className="logic-step action"><span>03</span><small>因此我们可以 · 行动</small><p>{plan.action}</p></div>
             </div>
             <div className="insight-plain">
               <span>一段话医学洞察</span>
@@ -944,22 +1078,20 @@ function AnalysisPanel({
           <div className="analysis-subgrid">
             <article className="card evidence-gap">
               <span className="section-kicker">专家观念与证据缺口</span>
-              <h3>接受价值，尚未接受证据表达方式</h3>
+              <h3>{plan.gapTitle}</h3>
               <ul>
-                <li><b>已认同</b> 呼吸安全是 OSA 共病失眠的未满足需求</li>
-                <li><b>主要顾虑</b> 小样本研究不足以直接支撑院内准入</li>
-                <li><b>需要证据</b> 全严重度整合、真实世界反馈、局限性说明</li>
+                <li><b>已认同</b> {plan.accepted}</li>
+                <li><b>主要顾虑</b> {plan.concern}</li>
+                <li><b>需要证据</b> {plan.evidence}</li>
               </ul>
             </article>
             <article className="card next-action">
-              <span className="section-kicker rose">下一次行动计划</span>
-              <div className="next-cycle"><small>建议周期</small><strong>2 周后 · 08/14</strong></div>
-              <div className="next-goal"><small>拜访目标</small><p>请专家共同审阅准入循证包结构，确认药事会最关心的 3 个终点。</p></div>
+              <span className="section-kicker rose">下一步行动计划</span>
+              <div className="next-cycle"><small>{language.cycle}</small><strong>{plan.cycle}</strong></div>
+              <div className="next-goal"><small>{language.nextGoal}</small><p>{plan.nextGoal}</p></div>
               <div className="carry-list">
-                <small>建议携带资料</small>
-                <span>OSA 全严重度证据摘要</span>
-                <span>真实世界反馈模板</span>
-                <span>一页式药事会循证包</span>
+                <small>{language.materials}</small>
+                {plan.materials.map((material) => <span key={material}>{material}</span>)}
               </div>
             </article>
           </div>
@@ -1126,6 +1258,7 @@ function RecordModal({
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const expert = experts.find((item) => item.name === expertName) ?? experts[0];
+  const language = recordLanguage[kind];
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setUploading(true);
@@ -1151,12 +1284,12 @@ function RecordModal({
       expert: expertName || "待补充专家",
       hospital: expert?.hospital ?? "待补充医院",
       department: expert?.department ?? "待补充科室",
-      title: `${kind}记录 · ${goal || "待完善主题"}`,
-      goal: goal || "待补充交流目标",
-      content: content || "音频已上传，等待自动转写后补充原始记录。",
+      title: `${kind} · ${goal || "待完善主题"}`,
+      goal: goal || `待补充${language.goal}`,
+      content: content || `音频已上传，等待自动转写后补充${language.content}。`,
       insight: "点击“生成医学洞察”，系统将按原因、专家观念与可行动计划进行分析。",
       insightTag: "待跟进",
-      visitNo: (expert?.visits ?? 0) + 1,
+      visitNo: kind === "拜访" ? (expert?.visits ?? 0) + 1 : 1,
       duration: "待补充",
       audio: audioKey || undefined,
     });
@@ -1173,15 +1306,15 @@ function RecordModal({
         <div className="form-grid">
           <label><span>日期与时间</span><input type="datetime-local" defaultValue="2026-07-31T10:30" /></label>
           <label><span>专家</span><select value={expertName} onChange={(event) => setExpertName(event.target.value)}>{experts.map((item) => <option key={item.id}>{item.name}</option>)}</select></label>
-          <label className="full"><span>拜访前目标</span><input value={goal} onChange={(event) => setGoal(event.target.value)} placeholder="这次交流希望验证或推进什么？" /></label>
+          <label className="full"><span>{language.goal}</span><input value={goal} onChange={(event) => setGoal(event.target.value)} placeholder={`${language.goal}：希望验证、推进或解决什么？`} /></label>
         </div>
-        <label className="form-label">交流内容</label>
+        <label className="form-label">{language.content}</label>
         <div className="content-tabs">
           <textarea value={content} onChange={(event) => setContent(event.target.value)} placeholder="手动记录专家原话、临床观察、顾虑、证据需求与约定事项…" />
           <label className={`audio-drop ${audioFile ? "has-file" : ""}`}>
             <input type="file" accept="audio/*" onChange={(event) => setAudioFile(event.target.files?.[0] ?? null)} />
             <span>{audioFile ? "✓" : "◖"}</span>
-            <strong>{audioFile?.name || "导入拜访音频"}</strong>
+            <strong>{audioFile?.name || `导入${kind}音频`}</strong>
             <small>{audioFile ? "保存后进入转写队列" : "支持 MP3、M4A、WAV，自动生成文字版本"}</small>
           </label>
         </div>
