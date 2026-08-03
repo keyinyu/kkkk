@@ -258,14 +258,34 @@ const productKnowledgeSeed: ProductKnowledge[] = [
     keywords: ["机制", "DORA", "食欲素", "OX1R", "OX2R", "GABA", "适应证"],
   },
   {
+    id: "indication-reassessment",
+    category: "基础信息",
+    question: "中国说明书中的适应证和复评提示是什么？",
+    answer: "用于治疗以入睡困难和／或睡眠维持困难为特征的成人失眠患者。若治疗 7–10 天后仍未改善，应重新评估是否存在需要处理的共病或其他诊断。",
+    highlights: ["人群：成人", "症状：入睡困难和／或睡眠维持困难", "7–10 天未改善：重新评估"],
+    source: "盐酸达利雷生片说明书（2025-06-17 核准版：适应证、注意事项）",
+    boundary: "适应证不等同于对所有睡眠问题均适用；诊断、共病筛查与治疗复评由临床医生完成。",
+    keywords: ["适应证", "成人", "入睡困难", "睡眠维持", "失眠", "7天", "10天", "复评"],
+  },
+  {
     id: "dose-quick-check",
     category: "用法用量",
-    question: "常规剂量、肝功能和 CYP3A4 联用怎么快速核对？",
-    answer: "培训资料采用每晚睡前 30 分钟服用的框架；中度肝功能不全或联用中效 CYP3A4 抑制剂时列为 25 mg，强效抑制剂及中/强效诱导剂列为避免合用。",
-    highlights: ["睡前 30 分钟", "中度肝功能不全：资料列示 25 mg", "CYP3A4 是重点核对项"],
-    source: "盐酸达利雷生片说明书（用法用量、药物相互作用）；MSL FAQ 剂量速查",
-    boundary: "这是内部速查，不代替处方决策；患者年龄、合并用药、肝功能与中国获批剂量必须逐项核对最新版说明书。",
+    question: "常规剂量和服药时间怎么快速核对？",
+    answer: "中国说明书推荐每晚 25–50 mg，最多每晚一次；在睡前 30 分钟内服用，且距离计划醒来至少 7 小时。随餐或餐后不久服用可能延迟起效。",
+    highlights: ["每晚：25–50 mg", "最多每晚一次", "计划醒来前至少 7 小时"],
+    source: "盐酸达利雷生片说明书（2025-06-17 核准版：用法用量）",
+    boundary: "剂量由医生结合合并用药和肝功能确定；患者不应自行增减剂量或重复服药。",
     keywords: ["剂量", "25mg", "50mg", "肝功能", "CYP3A4", "抑制剂", "诱导剂", "睡前"],
+  },
+  {
+    id: "hepatic-cyp3a4-dose",
+    category: "相互作用",
+    question: "肝功能和 CYP3A4 联用如何调整？",
+    answer: "中度肝功能损害（Child-Pugh 7–9 分）或联用中效 CYP3A4 抑制剂时，说明书将最大剂量限制为每晚 25 mg；重度肝损害、强效 CYP3A4 抑制剂，以及中／强效 CYP3A4 诱导剂列为不推荐或避免使用。",
+    highlights: ["中度肝损害：最大 25 mg", "中效 CYP3A4 抑制剂：25 mg", "强抑制剂及中／强诱导剂：避免"],
+    source: "盐酸达利雷生片说明书（2025-06-17 核准版：用法用量、药物相互作用）",
+    boundary: "需核对具体药物的酶作用强度；本卡不替代完整合并用药审查。",
+    keywords: ["肝功能", "Child-Pugh", "CYP3A4", "强效抑制剂", "中效抑制剂", "诱导剂", "剂量调整"],
   },
   {
     id: "pk-profile",
@@ -278,12 +298,72 @@ const productKnowledgeSeed: ProductKnowledge[] = [
     keywords: ["药代", "PK", "Tmax", "半衰期", "8小时", "高脂餐", "代谢"],
   },
   {
+    id: "contraindications",
+    category: "安全性",
+    question: "哪些情况属于说明书禁忌？",
+    answer: "对本品活性成分或任何辅料有超敏反应者，以及发作性睡病患者禁用。",
+    highlights: ["超敏反应：禁用", "发作性睡病：禁用", "用药前核对诊断与过敏史"],
+    source: "盐酸达利雷生片说明书（2025-06-17 核准版：禁忌）",
+    boundary: "禁忌清单之外仍需完整评估警示、不良反应、共病和合并用药。",
+    keywords: ["禁忌", "过敏", "超敏", "发作性睡病", "narcolepsy"],
+  },
+  {
+    id: "common-adverse-reactions",
+    category: "安全性",
+    question: "III 期研究中常见不良反应有哪些？",
+    answer: "说明书汇总的研究 1 中，发生率至少 5% 且高于安慰剂的最常见不良反应为头痛。嗜睡／疲劳、头晕和恶心也在不良反应表中列出。",
+    highlights: ["头痛：25 mg 6%、50 mg 7%、安慰剂 5%", "嗜睡／疲劳：6%、5%、4%", "头晕：2%、3%、2%"],
+    source: "盐酸达利雷生片说明书（2025-06-17 核准版：不良反应，研究 1）",
+    boundary: "百分比来自特定临床试验，并非个体发生率预测；完整安全性交流不能只列常见事件。",
+    keywords: ["不良反应", "头痛", "嗜睡", "疲劳", "头晕", "恶心", "发生率"],
+  },
+  {
+    id: "driving-next-day",
+    category: "安全性",
+    question: "次日功能和驾驶风险应怎样沟通？",
+    answer: "本品属于中枢神经系统抑制剂，可能影响日间觉醒。说明书提示，50 mg 在部分受试者中观察到驾驶能力受损；睡眠时间不足或超过推荐剂量时风险更高。",
+    highlights: ["保证至少 7 小时睡眠时间", "50 mg：部分受试者出现驾驶能力受损", "剂量越高，日间损害风险可能增加"],
+    source: "盐酸达利雷生片说明书（2025-06-17 核准版：中枢抑制和日间损害）",
+    boundary: "群体平均结果不能保证个体次日无影响；患者应根据医生建议判断是否驾驶或操作机器。",
+    keywords: ["驾驶", "次日", "日间功能", "中枢抑制", "觉醒", "7小时", "操作机器"],
+  },
+  {
+    id: "alcohol-cns-depressants",
+    category: "相互作用",
+    question: "与酒精或其他中枢抑制剂合用要注意什么？",
+    answer: "酒精及其他中枢神经系统抑制剂可能与本品产生叠加作用，增加中枢抑制和日间损害风险。说明书要求避免饮酒；与其他中枢抑制剂合用时可能需要调整剂量。",
+    highlights: ["避免饮酒", "中枢抑制作用可能叠加", "合用时重新评估剂量与日间风险"],
+    source: "盐酸达利雷生片说明书（2025-06-17 核准版：注意事项、药物相互作用）",
+    boundary: "不要把某一种联用研究外推为所有镇静药物均安全；需逐一核对药物与患者风险。",
+    keywords: ["酒精", "饮酒", "中枢抑制剂", "镇静", "联用", "日间损害"],
+  },
+  {
+    id: "complex-sleep-behaviour",
+    category: "安全性",
+    question: "出现复杂睡眠行为时如何处理？",
+    answer: "梦游、睡眠驾驶或在未完全清醒时进行其他活动可发生于首次或后续使用。若出现复杂睡眠行为，说明书要求立即停药，并进行医学评估。",
+    highlights: ["可在首次或后续用药时发生", "可伴事后遗忘", "出现后：立即停药并评估"],
+    source: "盐酸达利雷生片说明书（2025-06-17 核准版：复杂睡眠行为）",
+    boundary: "这是重要安全警示，不应以发生率低或既往无病史为由淡化。",
+    keywords: ["梦游", "睡眠驾驶", "复杂睡眠行为", "遗忘", "停药", "安全警示"],
+  },
+  {
+    id: "depression-suicide-warning",
+    category: "安全性",
+    question: "抑郁或自杀风险相关警示是什么？",
+    answer: "说明书提示，失眠和抑郁可能相互关联；对抑郁患者使用镇静催眠药后，抑郁症状恶化及自杀想法或行为的风险可能增加，需要监测异常情绪与行为变化。",
+    highlights: ["关注抑郁症状变化", "关注自杀想法或行为", "异常变化需要及时医学评估"],
+    source: "盐酸达利雷生片说明书（2025-06-17 核准版：抑郁恶化／自杀想法）",
+    boundary: "本品未获批用于治疗焦虑或抑郁；任何情绪量表变化都不能外推为抗抑郁疗效。",
+    keywords: ["抑郁", "自杀", "情绪", "警示", "焦虑", "行为变化"],
+  },
+  {
     id: "phase-3-evidence",
     category: "循证证据",
     question: "III 期研究对夜间睡眠与日间功能说明了什么？",
     answer: "两项多中心随机双盲 III 期试验显示，25 mg 和 50 mg 改善部分睡眠结局；50 mg 组同时改善了失眠相关日间功能量表结局。",
     highlights: ["研究设计：两项随机双盲 III 期试验", "夜间：睡眠结局改善", "日间：50 mg 组 IDSIQ 结局改善"],
-    source: "Mignot E, et al. Lancet Neurol. 2022; PMID: 35065036",
+    source: "Mignot E, et al. Lancet Neurol. 2022；01_核心临床研究/03_Mignot2022达利雷生3期.pdf",
     boundary: "引用时需同时说明剂量、终点、时间点及与安慰剂的比较，不把群体结果承诺为个体获益。",
     keywords: ["III期", "疗效", "WASO", "LPS", "IDSIQ", "日间功能", "Mignot"],
   },
@@ -300,22 +380,92 @@ const productKnowledgeSeed: ProductKnowledge[] = [
   {
     id: "osa-respiratory",
     category: "安全性",
-    question: "OSA 共病失眠的呼吸安全证据如何表述更严谨？",
-    answer: "一项轻中度 OSA 随机交叉研究中，达利雷生 50 mg 未显示对 AHI 或夜间血氧的显著不利影响，并改善了研究中的睡眠指标。",
-    highlights: ["证据人群：轻中度 OSA", "关键指标：AHI、夜间 SpO₂", "仍需考虑呼吸功能受损患者的个体风险"],
-    source: "Boof ML, et al. Sleep Med. 2022; PMID: 35306405",
-    boundary: "不能由小样本研究推导“绝对不抑制呼吸”或覆盖所有严重度；应同步说明样本量、研究设计和说明书警示。",
-    keywords: ["OSA", "呼吸", "AHI", "血氧", "SpO2", "睡眠呼吸暂停", "安全"],
+    question: "OSA／COPD 共病失眠的呼吸安全证据如何表述？",
+    answer: "说明书汇总了未治疗轻度至重度 OSA 及中度 COPD 患者的研究，整体上未见呼吸暂停／低通气指标增加或夜间血氧下降；交流时仍需说明研究规模、周期与人群边界。",
+    highlights: ["OSA：未治疗轻度至重度研究", "COPD：中度患者研究", "指标：AHI 与夜间 SpO₂"],
+    source: "盐酸达利雷生片说明书（2025-06-17 核准版：呼吸功能受损）；Boof ML, et al. Sleep Med. 2022",
+    boundary: "不能表述为“绝对不抑制呼吸”或覆盖所有呼吸功能受损患者；严重共病仍需个体评估。",
+    keywords: ["OSA", "COPD", "呼吸", "AHI", "血氧", "SpO2", "睡眠呼吸暂停", "安全"],
   },
   {
     id: "long-term-evidence",
     category: "循证证据",
     question: "长期使用和停药相关证据怎么说？",
-    answer: "12 个月扩展研究用于评估长期疗效与安全性，培训资料据此整理了持续获益和停药观察要点；交流时应回到研究终点和说明书原文。",
-    highlights: ["证据周期：最长 12 个月扩展研究", "关注：疗效维持、安全性与停药期", "避免使用“零耐受、零反弹”等绝对措辞"],
-    source: "Kunz D, et al. CNS Drugs. 2023;37(1):93–106；MSL 循证速查",
+    answer: "40 周扩展研究共纳入 804 人、801 人接受治疗；总体治疗期间不良事件发生率在各组间相近。研究中睡眠与日间功能改善得以维持，停药观察期未见提示戒断相关症状或反跳加重。",
+    highlights: ["总观察期：最长约 12 个月", "入组 804 人，治疗 801 人", "研究未见新的长期安全信号"],
+    source: "Kunz D, et al. CNS Drugs. 2023;37:93–106；01_核心临床研究/02_Kunz2023长期扩展.pdf",
     boundary: "长期研究不等于所有患者均适合无限期用药；需结合诊断复评、不良反应和个体治疗目标。",
     keywords: ["长期", "12个月", "耐受", "停药", "反跳", "安全性", "Kunz"],
+  },
+  {
+    id: "older-adults",
+    category: "循证证据",
+    question: "老年患者的疗效和安全性证据如何解读？",
+    answer: "随机试验的年龄亚组分析显示，≥65 岁与较年轻成人在夜间睡眠结局上均有改善；50 mg 的日间功能改善方向相近。中国说明书不要求仅因年龄减量，但提示嗜睡／疲劳可能随年龄增加，并强调跌倒风险。",
+    highlights: ["亚组：≥65 岁 364 人", "夜间结局：老年与较年轻成人均改善", "说明书：警惕嗜睡、疲劳与跌倒"],
+    source: "Fietze I, et al. Drugs Aging. 2022;39:795–810；01_核心临床研究/01_Daridorexant老年vs年轻二次分析.pdf；中国说明书",
+    boundary: "亚组结果不应表述为“老年人绝无跌倒风险”；多重用药、认知、步态与既往跌倒史仍需个体评估。",
+    keywords: ["老年", "65岁", "跌倒", "嗜睡", "疲劳", "年龄亚组", "剂量"],
+  },
+  {
+    id: "special-populations",
+    category: "用法用量",
+    question: "特殊人群用药有哪些快速核对点？",
+    answer: "中度肝损害者最大剂量为每晚 25 mg，重度肝损害者不推荐使用；老年患者无需仅因年龄调整剂量。儿童和青少年的安全性与有效性尚未确立。",
+    highlights: ["中度肝损害：最大 25 mg", "重度肝损害：不推荐", "儿童／青少年：尚未确立"],
+    source: "盐酸达利雷生片说明书（2025-06-17 核准版：特殊人群用药）",
+    boundary: "特殊人群卡片仅作筛查提示；妊娠、哺乳、肝肾功能和合并用药仍需回到完整说明书。",
+    keywords: ["特殊人群", "肝损害", "老年", "儿童", "青少年", "剂量"],
+  },
+  {
+    id: "pregnancy-lactation",
+    category: "安全性",
+    question: "妊娠与哺乳期证据有哪些边界？",
+    answer: "妊娠期尚无可用的人体数据。哺乳研究显示，单次 50 mg 后进入乳汁的量约为母体剂量的 0.02%，但不能排除婴儿过度嗜睡风险。",
+    highlights: ["妊娠：缺乏人体数据", "乳汁暴露：约母体剂量 0.02%", "婴儿过度嗜睡风险不能排除"],
+    source: "盐酸达利雷生片说明书（2025-06-17 核准版：孕妇及哺乳期妇女用药）",
+    boundary: "低乳汁暴露不等于已证实对婴儿安全；应由医生综合母体获益、喂养计划与婴儿风险决策。",
+    keywords: ["妊娠", "怀孕", "哺乳", "乳汁", "婴儿", "嗜睡", "0.02%"],
+  },
+  {
+    id: "abuse-dependence",
+    category: "安全性",
+    question: "滥用、依赖和停药应该怎样准确表述？",
+    answer: "说明书记录，在最长 12 个月的临床研究中未报告提示药物滥用倾向的事件；停药后也未观察到提示戒断的体征或症状。",
+    highlights: ["最长研究期：12 个月", "临床研究中未报告滥用倾向事件", "停药观察中未见提示戒断的体征或症状"],
+    source: "盐酸达利雷生片说明书（2025-06-17 核准版：药物滥用和依赖）；Kunz 2023 长期扩展研究",
+    boundary: "应表述为“研究中未观察到”，不能简化为“完全无依赖、无反跳”或对所有人作保证。",
+    keywords: ["滥用", "依赖", "戒断", "停药", "反跳", "12个月"],
+  },
+  {
+    id: "narrow-index-substrates",
+    category: "相互作用",
+    question: "对窄治疗指数药物和 P-gp 底物要注意什么？",
+    answer: "说明书提示，本品可能增加部分窄治疗指数 CYP3A4 底物或 P-gp 底物的暴露；合用时应查阅相应底物药物说明书并加强监测。",
+    highlights: ["窄治疗指数 CYP3A4 底物：谨慎", "P-gp 底物：可能增加暴露", "按底物说明书决定监测或调整"],
+    source: "盐酸达利雷生片说明书（2025-06-17 核准版：药物相互作用）",
+    boundary: "不能仅凭通路判断临床后果；需核对具体药物、剂量、治疗窗和患者状态。",
+    keywords: ["窄治疗指数", "CYP3A4底物", "P-gp", "地高辛", "暴露", "监测", "相互作用"],
+  },
+  {
+    id: "european-guideline-cbti",
+    category: "循证证据",
+    question: "2023 欧洲失眠指南如何定位 CBT-I 与药物治疗？",
+    answer: "指南将 CBT-I 推荐为成人慢性失眠的一线治疗，包括存在共病者；当 CBT-I 不足时，可考虑药物干预。指南对食欲素受体拮抗剂的使用提出了分时长、权衡获益与风险的建议。",
+    highlights: ["CBT-I：慢性失眠一线", "CBT-I 不足：可考虑药物", "长期用药：个案权衡并定期复评"],
+    source: "Riemann D, et al. J Sleep Res. 2023;32:e14035；04_指南与共识/05.05_2023-欧洲失眠指南.pdf",
+    boundary: "这是欧洲指南，不替代中国说明书或本地诊疗规范；交流时需说明地区与证据更新时间。",
+    keywords: ["指南", "欧洲", "CBT-I", "认知行为治疗", "一线治疗", "慢性失眠"],
+  },
+  {
+    id: "nice-review-cycle",
+    category: "合规边界",
+    question: "NICE TA922 对使用与复评周期提出了什么建议？",
+    answer: "NICE 建议在长期失眠且 CBT-I 已尝试但无效、不可获得或不适用时考虑达利雷生；开始治疗后 3 个月内评估疗效，反应不足则停用，继续治疗者应定期复评。",
+    highlights: ["适用前提：CBT-I 无效、不可获得或不适用", "3 个月内评估", "继续治疗：定期复评"],
+    source: "NICE Technology Appraisal TA922 (2023)；04_指南与共识/05.01_2023 NICE 技术评价指南.pdf",
+    boundary: "NICE 建议服务于英国 NHS，并包含卫生经济学判断；不能直接当作中国适应证、报销或处方规则。",
+    keywords: ["NICE", "TA922", "英国", "CBT-I", "3个月", "复评", "停药", "NHS"],
   },
   {
     id: "bzd-switching",
@@ -323,7 +473,7 @@ const productKnowledgeSeed: ProductKnowledge[] = [
     question: "遇到 BZD 减停或转换问题，MSL 应如何回应？",
     answer: "先确认原药、剂量、疗程、依赖/戒断风险和共病，再讨论资料中的延迟交叉减量框架；把它作为学术讨论起点，而不是统一处方模板。",
     highlights: ["先评估原方案与戒断风险", "转换节奏必须个体化", "需要医生持续随访与安全监测"],
-    source: "MSL 首次拜访资料：BZD/Z-drug 减停转换场景；四步探寻手册",
+    source: "达利雷生_MSL首次拜访话术_FAQ情景增强版；达利雷生_四步探寻_情景专家示例手册（仅作场景框架）",
     boundary: "不得建议患者自行停药或换药；具体减量比例与周期必须由临床医生依据患者情况决定。",
     keywords: ["BZD", "苯二氮卓", "减停", "转换", "戒断", "交叉减量", "依赖"],
   },
@@ -1757,15 +1907,15 @@ function KnowledgePanel({ onNotice }: { onNotice: (message: string) => void }) {
     "场景问答",
     "合规边界",
   ];
-  const popularQueries = ["OSA 呼吸安全", "CYP3A4", "西酞普兰联用", "BZD 转换", "日间功能"];
+  const popularQueries = ["OSA 呼吸安全", "CYP3A4", "老年 跌倒", "CBT-I", "BZD 转换", "日间功能"];
   const normalized = query.trim().toLowerCase();
   const visible = productKnowledgeSeed.filter((item) => {
     if (category !== "全部" && item.category !== category) return false;
     if (!normalized) return true;
-    return [item.question, item.answer, item.source, item.boundary, ...item.highlights, ...item.keywords]
+    const haystack = [item.question, item.answer, item.source, item.boundary, ...item.highlights, ...item.keywords]
       .join(" ")
-      .toLowerCase()
-      .includes(normalized);
+      .toLowerCase();
+    return normalized.split(/\s+/).every((term) => haystack.includes(term));
   });
 
   const copySummary = async (item: ProductKnowledge) => {
@@ -1783,8 +1933,8 @@ function KnowledgePanel({ onNotice }: { onNotice: (message: string) => void }) {
       <PageTitle
         eyebrow="PRODUCT KNOWLEDGE QUICK FINDER"
         title="产品知识快检"
-        description="围绕机制、用法用量、循证、安全性与场景问题快速定位答案；每条结果同时保留来源和适用边界。"
-        action={<span className="knowledge-status"><i />{productKnowledgeSeed.length} 条核心知识 · 内部备访</span>}
+        description="围绕机制、用法用量、循证、安全性与场景问题快速定位答案；每条结果同时保留来源、证据层级和适用边界。"
+        action={<span className="knowledge-status"><i />{productKnowledgeSeed.length} 条核验卡片 · 医学备访</span>}
       />
       <section className="knowledge-search-hero">
         <div className="knowledge-search-box">
@@ -1800,6 +1950,11 @@ function KnowledgePanel({ onNotice }: { onNotice: (message: string) => void }) {
         <div className="knowledge-popular">
           <small>高频快检</small>
           {popularQueries.map((item) => <button key={item} onClick={() => setQuery(item)}>{item}</button>)}
+        </div>
+        <div className="knowledge-corpus-summary">
+          <div><span>资料库已扫描</span><strong>123 份可读取资料</strong></div>
+          <p>说明书优先 · 核心研究与指南补充 · 培训材料仅作场景参考</p>
+          <small>公开网页只发布核验后的摘要，不上传原始文件</small>
         </div>
       </section>
       <div className="knowledge-category-strip" aria-label="产品知识分类">
