@@ -5,12 +5,14 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 
 test("builds the MedInsight MSL workbench surface", async () => {
-  const [page, workbench, css, hosting, manifest] = await Promise.all([
+  const [page, workbench, css, hosting, manifest, githubWorkflow, githubEntry] = await Promise.all([
     readFile(new URL("app/page.tsx", root), "utf8"),
     readFile(new URL("app/medinsight-workbench.tsx", root), "utf8"),
     readFile(new URL("app/globals.css", root), "utf8"),
     readFile(new URL("dist/.openai/hosting.json", root), "utf8"),
     readFile(new URL("dist/client/manifest.webmanifest", root), "utf8"),
+    readFile(new URL(".github/workflows/deploy-pages.yml", root), "utf8"),
+    readFile(new URL("github/main.tsx", root), "utf8"),
   ]);
 
   assert.match(page, /MedInsightWorkbench/);
@@ -26,7 +28,12 @@ test("builds the MedInsight MSL workbench surface", async () => {
   assert.match(workbench, /logo-whale-v2\.png/);
   assert.doesNotMatch(workbench, /brand-cross/);
   assert.match(workbench, /手机主导航/);
+  assert.match(workbench, /产品知识快检/);
+  assert.match(workbench, /证据来源/);
+  assert.match(workbench, /适用边界/);
+  assert.match(workbench, /medinsight\.records\.v1/);
   assert.match(css, /\.mobile-header/);
+  assert.match(css, /\.knowledge-search-hero/);
   assert.match(css, /env\(safe-area-inset-bottom\)/);
   assert.match(manifest, /"display": "standalone"/);
   assert.match(workbench, /基于 · 原因/);
@@ -37,11 +44,14 @@ test("builds the MedInsight MSL workbench surface", async () => {
   assert.match(css, /border-radius/);
   assert.match(hosting, /"d1": "DB"/);
   assert.match(hosting, /"r2": "AUDIO_BUCKET"/);
+  assert.match(githubWorkflow, /actions\/deploy-pages@v4/);
+  assert.match(githubEntry, /MedInsightWorkbench/);
 
   await Promise.all([
     access(new URL("dist/server/index.js", root)),
     access(new URL("dist/client/og-whale-v2.png", root)),
     access(new URL("dist/client/logo-whale-v2.png", root)),
     access(new URL("dist/.openai/drizzle/0000_groovy_donald_blake.sql", root)),
+    access(new URL("github-dist/index.html", root)),
   ]);
 });

@@ -8,10 +8,11 @@ import {
   useState,
 } from "react";
 
-type View = "overview" | "records" | "analysis" | "experts" | "library" | "travel";
+type View = "overview" | "records" | "analysis" | "experts" | "knowledge" | "library" | "travel";
 type RecordKind = "拜访" | "课题" | "研究" | "会议";
 type ExpertTag = "KOL" | "新增KOL" | "普通";
 type InsightTag = "有用" | "待跟进" | "无用";
+type KnowledgeCategory = "基础信息" | "用法用量" | "循证证据" | "安全性" | "相互作用" | "场景问答" | "合规边界";
 
 type Expert = {
   id: number;
@@ -64,6 +65,17 @@ type Trip = {
   status: "待出发" | "进行中" | "已完成";
   transport: string;
   hotel: string;
+};
+
+type ProductKnowledge = {
+  id: string;
+  category: KnowledgeCategory;
+  question: string;
+  answer: string;
+  highlights: string[];
+  source: string;
+  boundary: string;
+  keywords: string[];
 };
 
 const expertsSeed: Expert[] = [
@@ -234,9 +246,103 @@ const tripsSeed: Trip[] = [
   },
 ];
 
+const productKnowledgeSeed: ProductKnowledge[] = [
+  {
+    id: "positioning-mechanism",
+    category: "基础信息",
+    question: "达利雷生的产品定位和作用机制是什么？",
+    answer: "现有资料将其描述为用于成人失眠治疗的双重食欲素受体拮抗剂（DORA），通过阻断 OX1R/OX2R、降低过度觉醒信号来促进睡眠。",
+    highlights: ["靶点：OX1R / OX2R", "作用方向：降低过度觉醒", "不作用于 GABA 受体"],
+    source: "盐酸达利雷生片说明书；MSL 首次拜访资料第二、三章",
+    boundary: "机制信息不能外推为治疗焦虑或抑郁；获批适应证与具体表述以中国最新版说明书为准。",
+    keywords: ["机制", "DORA", "食欲素", "OX1R", "OX2R", "GABA", "适应证"],
+  },
+  {
+    id: "dose-quick-check",
+    category: "用法用量",
+    question: "常规剂量、肝功能和 CYP3A4 联用怎么快速核对？",
+    answer: "培训资料采用每晚睡前 30 分钟服用的框架；中度肝功能不全或联用中效 CYP3A4 抑制剂时列为 25 mg，强效抑制剂及中/强效诱导剂列为避免合用。",
+    highlights: ["睡前 30 分钟", "中度肝功能不全：资料列示 25 mg", "CYP3A4 是重点核对项"],
+    source: "盐酸达利雷生片说明书（用法用量、药物相互作用）；MSL FAQ 剂量速查",
+    boundary: "这是内部速查，不代替处方决策；患者年龄、合并用药、肝功能与中国获批剂量必须逐项核对最新版说明书。",
+    keywords: ["剂量", "25mg", "50mg", "肝功能", "CYP3A4", "抑制剂", "诱导剂", "睡前"],
+  },
+  {
+    id: "pk-profile",
+    category: "基础信息",
+    question: "关键药代参数有哪些？",
+    answer: "资料列示达峰时间约 1–2 小时、终末半衰期约 8 小时，主要经 CYP3A4 代谢；高脂餐可能延迟达峰，因此交流时应同时提示规范服用。",
+    highlights: ["Tmax：约 1–2 小时", "终末半衰期：约 8 小时", "主要代谢通路：CYP3A4"],
+    source: "盐酸达利雷生片说明书（药代动力学）；MSL FAQ 13",
+    boundary: "药代参数用于解释作用时间，不等同于对个体次日功能或驾驶安全的保证。",
+    keywords: ["药代", "PK", "Tmax", "半衰期", "8小时", "高脂餐", "代谢"],
+  },
+  {
+    id: "phase-3-evidence",
+    category: "循证证据",
+    question: "III 期研究对夜间睡眠与日间功能说明了什么？",
+    answer: "两项多中心随机双盲 III 期试验显示，25 mg 和 50 mg 改善部分睡眠结局；50 mg 组同时改善了失眠相关日间功能量表结局。",
+    highlights: ["研究设计：两项随机双盲 III 期试验", "夜间：睡眠结局改善", "日间：50 mg 组 IDSIQ 结局改善"],
+    source: "Mignot E, et al. Lancet Neurol. 2022; PMID: 35065036",
+    boundary: "引用时需同时说明剂量、终点、时间点及与安慰剂的比较，不把群体结果承诺为个体获益。",
+    keywords: ["III期", "疗效", "WASO", "LPS", "IDSIQ", "日间功能", "Mignot"],
+  },
+  {
+    id: "citalopram-interaction",
+    category: "相互作用",
+    question: "与西酞普兰联用的证据边界是什么？",
+    answer: "健康受试者 I 期研究评估了达利雷生 50 mg 与西酞普兰 20 mg 联用，未观察到有临床意义的相互 PK 影响；PD 表现仍需结合中枢抑制效应谨慎解读。",
+    highlights: ["人群：健康受试者", "设计：I 期 PK/PD 研究", "不能外推到所有 SSRI/SNRI 或复杂共病患者"],
+    source: "Berger B, et al. Eur Neuropsychopharmacol. 2021; PMID: 34098518",
+    boundary: "不要概括为“与所有抗抑郁药都无相互作用”；具体合并用药仍应查询说明书和相互作用数据库。",
+    keywords: ["西酞普兰", "SSRI", "抗抑郁药", "相互作用", "PK", "PD", "联用"],
+  },
+  {
+    id: "osa-respiratory",
+    category: "安全性",
+    question: "OSA 共病失眠的呼吸安全证据如何表述更严谨？",
+    answer: "一项轻中度 OSA 随机交叉研究中，达利雷生 50 mg 未显示对 AHI 或夜间血氧的显著不利影响，并改善了研究中的睡眠指标。",
+    highlights: ["证据人群：轻中度 OSA", "关键指标：AHI、夜间 SpO₂", "仍需考虑呼吸功能受损患者的个体风险"],
+    source: "Boof ML, et al. Sleep Med. 2022; PMID: 35306405",
+    boundary: "不能由小样本研究推导“绝对不抑制呼吸”或覆盖所有严重度；应同步说明样本量、研究设计和说明书警示。",
+    keywords: ["OSA", "呼吸", "AHI", "血氧", "SpO2", "睡眠呼吸暂停", "安全"],
+  },
+  {
+    id: "long-term-evidence",
+    category: "循证证据",
+    question: "长期使用和停药相关证据怎么说？",
+    answer: "12 个月扩展研究用于评估长期疗效与安全性，培训资料据此整理了持续获益和停药观察要点；交流时应回到研究终点和说明书原文。",
+    highlights: ["证据周期：最长 12 个月扩展研究", "关注：疗效维持、安全性与停药期", "避免使用“零耐受、零反弹”等绝对措辞"],
+    source: "Kunz D, et al. CNS Drugs. 2023;37(1):93–106；MSL 循证速查",
+    boundary: "长期研究不等于所有患者均适合无限期用药；需结合诊断复评、不良反应和个体治疗目标。",
+    keywords: ["长期", "12个月", "耐受", "停药", "反跳", "安全性", "Kunz"],
+  },
+  {
+    id: "bzd-switching",
+    category: "场景问答",
+    question: "遇到 BZD 减停或转换问题，MSL 应如何回应？",
+    answer: "先确认原药、剂量、疗程、依赖/戒断风险和共病，再讨论资料中的延迟交叉减量框架；把它作为学术讨论起点，而不是统一处方模板。",
+    highlights: ["先评估原方案与戒断风险", "转换节奏必须个体化", "需要医生持续随访与安全监测"],
+    source: "MSL 首次拜访资料：BZD/Z-drug 减停转换场景；四步探寻手册",
+    boundary: "不得建议患者自行停药或换药；具体减量比例与周期必须由临床医生依据患者情况决定。",
+    keywords: ["BZD", "苯二氮卓", "减停", "转换", "戒断", "交叉减量", "依赖"],
+  },
+  {
+    id: "compliance-boundary",
+    category: "合规边界",
+    question: "哪些产品表述需要立即踩刹车？",
+    answer: "不要把趋势性情绪评分变化表述为治疗焦虑或抑郁；不要用“绝对安全、完全无依赖、适合所有 OSA”等绝对话术；不确定的数据先查证后回复。",
+    highlights: ["适应证边界", "证据层级与样本边界", "不良反应和警示不能省略"],
+    source: "MSL 首次拜访资料：MSL 不能踩的红线；产品说明书",
+    boundary: "所有对外材料须经过公司医学、法规与合规流程审核，本页仅支持内部检索和备访。",
+    keywords: ["合规", "红线", "超适应证", "焦虑", "抑郁", "绝对安全", "说明书"],
+  },
+];
+
 const navItems: { id: View; label: string; glyph: string }[] = [
   { id: "records", label: "记录", glyph: "▣" },
   { id: "analysis", label: "分析", glyph: "▥" },
+  { id: "knowledge", label: "知识快检", glyph: "⌕" },
   { id: "experts", label: "专家库", glyph: "♧" },
 ];
 
@@ -418,7 +524,7 @@ function IconButton({
 function Logo() {
   return (
     <div className="brand-lockup" aria-label="MedInsight">
-      <span className="brand-mark" aria-hidden="true"><img src="/logo-whale-v2.png" alt="" /></span>
+      <span className="brand-mark" aria-hidden="true"><img src="logo-whale-v2.png" alt="" /></span>
       <span className="brand-word">
         Med<span>Insight</span>
       </span>
@@ -439,6 +545,7 @@ export default function MedInsightWorkbench() {
   const [recordToDelete, setRecordToDelete] = useState<MslRecord | null>(null);
   const [expertModal, setExpertModal] = useState(false);
   const [toast, setToast] = useState("");
+  const [localReady, setLocalReady] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -448,6 +555,42 @@ export default function MedInsightWorkbench() {
   }, [toast]);
 
   useEffect(() => {
+    try {
+      const storedRecords = window.localStorage.getItem("medinsight.records.v1");
+      const storedExperts = window.localStorage.getItem("medinsight.experts.v1");
+      const storedTrips = window.localStorage.getItem("medinsight.trips.v1");
+      if (storedRecords) {
+        const parsed = JSON.parse(storedRecords) as MslRecord[];
+        if (Array.isArray(parsed) && parsed.length) {
+          setRecords(parsed);
+          const firstInsightRecord = parsed.find((item) => item.kind === "拜访" || item.kind === "研究");
+          if (firstInsightRecord) setSelectedRecord(firstInsightRecord);
+        }
+      }
+      if (storedExperts) {
+        const parsed = JSON.parse(storedExperts) as Expert[];
+        if (Array.isArray(parsed) && parsed.length) setExperts(parsed);
+      }
+      if (storedTrips) {
+        const parsed = JSON.parse(storedTrips) as Trip[];
+        if (Array.isArray(parsed) && parsed.length) setTrips(parsed);
+      }
+    } catch {
+      // Invalid browser data falls back to the curated seed content.
+    } finally {
+      setLocalReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!localReady) return;
+    window.localStorage.setItem("medinsight.records.v1", JSON.stringify(records));
+    window.localStorage.setItem("medinsight.experts.v1", JSON.stringify(experts));
+    window.localStorage.setItem("medinsight.trips.v1", JSON.stringify(trips));
+  }, [experts, localReady, records, trips]);
+
+  useEffect(() => {
+    if (window.location.hostname.endsWith(".github.io")) return;
     let cancelled = false;
     fetch("/api/records")
       .then((response) => (response.ok ? response.json() : Promise.reject()))
@@ -517,6 +660,7 @@ export default function MedInsightWorkbench() {
           ? "课题方案与数据入口已保存"
           : "会议日程已保存",
     );
+    if (window.location.hostname.endsWith(".github.io")) return;
     try {
       await fetch("/api/records", {
         method: "POST",
@@ -539,6 +683,7 @@ export default function MedInsightWorkbench() {
     }
     setRecordToDelete(null);
     setToast("记录已删除");
+    if (window.location.hostname.endsWith(".github.io")) return;
     try {
       await fetch(`/api/records?id=${encodeURIComponent(record.id)}`, { method: "DELETE" });
     } catch {
@@ -550,6 +695,7 @@ export default function MedInsightWorkbench() {
     setExperts((current) => [expert, ...current]);
     setExpertModal(false);
     setToast(`${expert.name} 已加入专家列表`);
+    if (window.location.hostname.endsWith(".github.io")) return;
     try {
       await fetch("/api/experts", {
         method: "POST",
@@ -656,6 +802,16 @@ export default function MedInsightWorkbench() {
             </button>
           ))}
           <div className="sidebar-divider compact" />
+          <p className="nav-caption">知识工具</p>
+          <button
+            className={`nav-item ${view === "knowledge" ? "active" : ""}`}
+            onClick={() => setView("knowledge")}
+          >
+            <span className="nav-glyph knowledge-glyph">⌕</span>
+            产品知识快检
+            <span className="nav-count">{productKnowledgeSeed.length}</span>
+          </button>
+          <div className="sidebar-divider compact" />
           <p className="nav-caption">行程工具</p>
           <button
             className={`nav-item ${view === "travel" ? "active" : ""}`}
@@ -684,7 +840,7 @@ export default function MedInsightWorkbench() {
       <main className="main-stage">
         <header className="mobile-header">
           <button className="mobile-brand" onClick={() => { setRecordKindFilter("全部"); setView("records"); }} aria-label="返回记录首页">
-            <img src="/logo-whale-v2.png" alt="" />
+            <img src="logo-whale-v2.png" alt="" />
             <span><strong>MedInsight</strong><small>MSL 医学工作台</small></span>
           </button>
           <button className="mobile-header-add" onClick={() => openRecordModal()} aria-label="新增记录">＋</button>
@@ -768,6 +924,7 @@ export default function MedInsightWorkbench() {
               openAnalysis={openAnalysis}
             />
           )}
+          {view === "knowledge" && <KnowledgePanel onNotice={setToast} />}
           {view === "library" && <LibraryPanel />}
           {view === "travel" && (
             <TravelPanel
@@ -787,6 +944,7 @@ export default function MedInsightWorkbench() {
         <button className={view === "analysis" ? "active" : ""} onClick={() => setView("analysis")}><span>✦</span><small>分析</small></button>
         <button className="mobile-create" onClick={() => openRecordModal()} aria-label="新增记录"><span>＋</span></button>
         <button className={view === "experts" ? "active" : ""} onClick={() => setView("experts")}><span>♧</span><small>专家</small></button>
+        <button className={view === "knowledge" ? "active" : ""} onClick={() => setView("knowledge")}><span>⌕</span><small>快检</small></button>
         <button className={view === "travel" ? "active" : ""} onClick={() => setView("travel")}><span>⌁</span><small>行程</small></button>
       </nav>
 
@@ -1585,6 +1743,113 @@ function ExpertsPanel({
   );
 }
 
+function KnowledgePanel({ onNotice }: { onNotice: (message: string) => void }) {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<"全部" | KnowledgeCategory>("全部");
+  const [expanded, setExpanded] = useState<string | null>(productKnowledgeSeed[0].id);
+  const categories: ("全部" | KnowledgeCategory)[] = [
+    "全部",
+    "基础信息",
+    "用法用量",
+    "循证证据",
+    "安全性",
+    "相互作用",
+    "场景问答",
+    "合规边界",
+  ];
+  const popularQueries = ["OSA 呼吸安全", "CYP3A4", "西酞普兰联用", "BZD 转换", "日间功能"];
+  const normalized = query.trim().toLowerCase();
+  const visible = productKnowledgeSeed.filter((item) => {
+    if (category !== "全部" && item.category !== category) return false;
+    if (!normalized) return true;
+    return [item.question, item.answer, item.source, item.boundary, ...item.highlights, ...item.keywords]
+      .join(" ")
+      .toLowerCase()
+      .includes(normalized);
+  });
+
+  const copySummary = async (item: ProductKnowledge) => {
+    const text = `${item.question}\n${item.answer}\n\n关键点：${item.highlights.join("；")}\n来源：${item.source}\n边界：${item.boundary}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      onNotice("产品知识要点已复制");
+    } catch {
+      onNotice("当前浏览器未开放复制权限");
+    }
+  };
+
+  return (
+    <>
+      <PageTitle
+        eyebrow="PRODUCT KNOWLEDGE QUICK FINDER"
+        title="产品知识快检"
+        description="围绕机制、用法用量、循证、安全性与场景问题快速定位答案；每条结果同时保留来源和适用边界。"
+        action={<span className="knowledge-status"><i />{productKnowledgeSeed.length} 条核心知识 · 内部备访</span>}
+      />
+      <section className="knowledge-search-hero">
+        <div className="knowledge-search-box">
+          <span aria-hidden="true">⌕</span>
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="输入关键词，如：OSA、剂量、CYP3A4、BZD 转换…"
+            aria-label="搜索产品知识"
+          />
+          {query && <button onClick={() => setQuery("")} aria-label="清空搜索">×</button>}
+        </div>
+        <div className="knowledge-popular">
+          <small>高频快检</small>
+          {popularQueries.map((item) => <button key={item} onClick={() => setQuery(item)}>{item}</button>)}
+        </div>
+      </section>
+      <div className="knowledge-category-strip" aria-label="产品知识分类">
+        {categories.map((item) => (
+          <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{item}</button>
+        ))}
+      </div>
+      <div className="knowledge-result-heading">
+        <div><span>检索结果</span><b>{visible.length}</b></div>
+        <small>内容来自已提供的产品资料，并按原始研究或说明书边界重新整理</small>
+      </div>
+      {visible.length ? (
+        <div className="knowledge-grid" aria-live="polite">
+          {visible.map((item) => {
+            const isExpanded = expanded === item.id;
+            return (
+              <article className={`knowledge-card category-${item.category} ${isExpanded ? "expanded" : ""}`} key={item.id}>
+                <div className="knowledge-card-head">
+                  <span>{item.category}</span>
+                  <button onClick={() => copySummary(item)}>复制要点</button>
+                </div>
+                <h2>{item.question}</h2>
+                <p className="knowledge-answer">{item.answer}</p>
+                {isExpanded && (
+                  <div className="knowledge-detail">
+                    <div className="knowledge-highlights">
+                      {item.highlights.map((point) => <span key={point}>{point}</span>)}
+                    </div>
+                    <div className="knowledge-source"><small>证据来源</small><p>{item.source}</p></div>
+                    <div className="knowledge-boundary"><b>适用边界</b><p>{item.boundary}</p></div>
+                  </div>
+                )}
+                <button className="knowledge-expand" onClick={() => setExpanded(isExpanded ? null : item.id)}>
+                  {isExpanded ? "收起详细边界 ↑" : "查看来源与边界 ↓"}
+                </button>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="knowledge-empty"><span>⌕</span><h3>暂未找到匹配内容</h3><p>可缩短关键词，或切换到“全部”分类再次检索。</p><button onClick={() => { setQuery(""); setCategory("全部"); }}>查看全部知识</button></div>
+      )}
+      <div className="knowledge-compliance">
+        <span>!</span>
+        <div><b>医学合规提示</b><p>本模块仅用于内部医学准备，不替代最新版中国说明书、公司获批材料或临床判断；对外交流前请核对原文、适应证、剂量、不良反应与警示。</p></div>
+      </div>
+    </>
+  );
+}
+
 function LibraryPanel() {
   const [active, setActive] = useState("四步探寻");
   const resources = [
@@ -1802,6 +2067,9 @@ function RecordModal({
     setUploading(true);
     let audioKey = audioFile?.name ?? initialRecord?.audio ?? "";
     if (audioFile && kind === "拜访") {
+      if (window.location.hostname.endsWith(".github.io")) {
+        audioKey = audioFile.name;
+      } else {
       try {
         const form = new FormData();
         form.append("audio", audioFile);
@@ -1810,6 +2078,7 @@ function RecordModal({
         audioKey = result.key ?? audioKey;
       } catch {
         audioKey = audioFile.name;
+      }
       }
     }
     const id = initialRecord?.id ?? Date.now();
