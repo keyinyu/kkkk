@@ -31,10 +31,15 @@ test("builds the MedInsight MSL workbench surface", async () => {
   assert.match(workbench, /产品知识快检/);
   assert.match(workbench, /证据来源/);
   assert.match(workbench, /适用边界/);
-  assert.match(workbench, /123 份可读取资料/);
+  assert.match(workbench, /123 份去重可读资料/);
   assert.match(workbench, /公开网页只发布核验后的摘要/);
   assert.match(workbench, /说明书优先/);
   assert.match(workbench, /计划醒来至少 7 小时/);
+  assert.match(workbench, /夜间醒来后可以追加一片吗/);
+  assert.match(workbench, /睡眠瘫痪、入睡前幻觉或猝倒样症状/);
+  assert.match(workbench, /RLS／不宁腿综合征共病失眠/);
+  assert.match(workbench, /卒中后失眠场景中/);
+  assert.match(workbench, /偏头痛合并失眠时/);
   assert.match(workbench, /NICE Technology Appraisal TA922/);
   assert.match(workbench, /不能表述为“绝对不抑制呼吸”/);
   assert.match(workbench, /medinsight\.records\.v1/);

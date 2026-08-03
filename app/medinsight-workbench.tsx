@@ -468,6 +468,126 @@ const productKnowledgeSeed: ProductKnowledge[] = [
     keywords: ["NICE", "TA922", "英国", "CBT-I", "3个月", "复评", "停药", "NHS"],
   },
   {
+    id: "onset-expectation",
+    category: "场景问答",
+    question: "患者问“多久入睡、多久起效”，怎样回答更准确？",
+    answer: "说明书要求在睡前 30 分钟内服用，但这不是“30 分钟必然入睡”的承诺。III 期研究中的 LPS 是群体平均终点及较基线变化，不能直接换算为某位患者当晚的固定入睡时间。",
+    highlights: ["睡前 30 分钟内服用", "LPS 是研究终点，不是个体倒计时", "7–10 天未改善：重新评估"],
+    source: "盐酸达利雷生片说明书（用法用量、注意事项）；Mignot E, et al. Lancet Neurol. 2022；《达利雷生 FAQ》V2",
+    boundary: "不承诺首夜起效、固定分钟数或必须连续使用某一疗程；应结合规范服药、睡眠机会、共病和合并用药评估。",
+    keywords: ["多久入睡", "多久起效", "起效", "LPS", "睡前30分钟", "首夜", "疗效评估", "7天", "10天"],
+  },
+  {
+    id: "night-awakening-redose",
+    category: "用法用量",
+    question: "夜间醒来后可以追加一片吗？",
+    answer: "不可以自行追加。中国说明书规定每晚服用不得超过一次，并要求距计划觉醒时间至少 7 小时；夜间再次服用可能造成超量或增加次日功能受损风险。",
+    highlights: ["每晚最多一次", "距计划觉醒至少 7 小时", "夜间醒来不追加"],
+    source: "盐酸达利雷生片说明书（2025-06-17 核准版：用法用量）；《达利雷生 FAQ》V2 问题 11",
+    boundary: "患者不应自行补服、加量或改变服药时间；反复夜间觉醒应由医生重新评估失眠表型与治疗方案。",
+    keywords: ["夜间醒来", "起夜", "追加", "补服", "重复服药", "每晚一次", "7小时", "过量"],
+  },
+  {
+    id: "renal-impairment-pk",
+    category: "用法用量",
+    question: "肾功能不全患者需要怎样核对？",
+    answer: "中国说明书药代资料显示，轻度至重度肾功能不全在未接受透析的研究条件下，对达利雷生药代动力学无临床显著影响；与肝功能不同，说明书未因肾功能单独列出最大 25 mg 的限制。",
+    highlights: ["证据性质：特殊人群药代资料", "重度肾损害研究：未接受透析", "仍需核对共病与合并用药"],
+    source: "盐酸达利雷生片说明书（临床药理：特殊人群）；《达利雷生 FAQ》V2 问题 17",
+    boundary: "不能外推至透析患者，也不代表肾功能不全患者无需整体风险评估；实际处方仍以最新版说明书和医生判断为准。",
+    keywords: ["肾功能", "肾功能不全", "肾损害", "透析", "肌酐清除率", "特殊人群", "剂量调整"],
+  },
+  {
+    id: "sleep-paralysis-hallucinations",
+    category: "安全性",
+    question: "睡眠瘫痪、入睡前幻觉或猝倒样症状如何沟通？",
+    answer: "说明书提示可能出现睡眠性瘫痪、入睡前／醒前幻觉，以及食欲素受体拮抗剂相关的轻度猝倒样症状。处方前应向患者解释这些事件，出现后需及时医学评估。",
+    highlights: ["睡眠瘫痪：25 mg 0.5%、50 mg 0.3%", "入睡前／醒前幻觉：25 mg 0.6%", "关注数秒至数分钟的腿部无力"],
+    source: "盐酸达利雷生片说明书（不良反应、注意事项）",
+    boundary: "发生率来自特定试验；不能与发作性睡病混为一谈。发作性睡病本身属于禁忌。",
+    keywords: ["睡眠瘫痪", "鬼压床", "入睡前幻觉", "醒前幻觉", "猝倒", "腿无力", "发作性睡病"],
+  },
+  {
+    id: "nightmares-abnormal-dreams",
+    category: "安全性",
+    question: "出现梦魇、异常做梦或“梦多”时怎么处理？",
+    answer: "梦魇或异常做梦属于说明书列出的上市后偶见不良反应。应了解发生时间、严重程度、是否伴梦游或其他复杂睡眠行为，并由医生判断继续观察、调整或停药。",
+    highlights: ["上市后：偶见", "先区分单纯梦境与复杂睡眠行为", "伴梦游等行为：立即停药并评估"],
+    source: "盐酸达利雷生片说明书（上市后经验、复杂睡眠行为）；《达利雷生 FAQ》V2 问题 8–9",
+    boundary: "“梦多”不是药物起效的证明，也不能统一承诺一周后自行缓解；若出现复杂睡眠行为，应按说明书立即停药。",
+    keywords: ["梦魇", "噩梦", "异常做梦", "梦多", "梦游", "复杂睡眠行为", "上市后"],
+  },
+  {
+    id: "sleep-architecture-phase2",
+    category: "循证证据",
+    question: "达利雷生对睡眠结构的证据到什么程度？",
+    answer: "一项日本 II 期试验的 PSG 再分析纳入 47 名失眠患者，短期交叉观察显示随剂量增加，LPS、WASO 和持续觉醒次数下降，N1 时长减少，N2、N3 与 REM 时长增加。",
+    highlights: ["样本量：47 人", "设计：随机短期交叉、每个条件 2 晚", "PSG：睡眠连续性与分期指标"],
+    source: "Yagi T, et al. Sleep Biol Rhythms. 2026; doi:10.1007/s41105-025-00628-2；07_相关资料/P19 日本 II 期睡眠结构文献",
+    boundary: "样本小、年龄 16–64 岁且排除了多种共病；不能概括为对所有患者“完全恢复自然睡眠结构”，也不能替代长期临床结局。",
+    keywords: ["睡眠结构", "PSG", "N1", "N2", "N3", "REM", "NREM", "睡眠片段化", "日本II期"],
+  },
+  {
+    id: "dora-indirect-comparison",
+    category: "循证证据",
+    question: "可以直接比较达利雷生、莱博雷生和苏沃雷生谁更好吗？",
+    answer: "现有系统评价与网络荟萃分析提示多种 DORA 均能改善失眠结局，但不同药物间多数结论来自跨试验的间接比较，并非头对头随机试验。选择仍需结合适应证、剂量、药代、安全性和个体需求。",
+    highlights: ["2025 网络荟萃：8 项试验、5,198 人", "各活性治疗均优于安慰剂的部分结局", "药物间比较主要为间接证据"],
+    source: "Kishi T, et al. Transl Psychiatry. 2025;15:211；Tang M, et al. Psychopharmacology. 2025；06_科室幻灯/08.07",
+    boundary: "不能把排序概率或跨试验差异表述为确定的临床优劣；研究设计、人群、剂量和终点异质性必须同时说明。",
+    keywords: ["DORA比较", "莱博雷生", "苏沃雷生", "网络荟萃", "meta分析", "头对头", "间接比较", "排名"],
+  },
+  {
+    id: "rls-evidence-boundary",
+    category: "场景问答",
+    question: "RLS／不宁腿综合征共病失眠能否推荐达利雷生？",
+    answer: "资料中仅见一项 21 人、5 个睡眠中心的前瞻性观察性研究，提示失眠和 RLS 量表改善。该证据可用于提出研究问题，不能作为已证实的 RLS 治疗结论。",
+    highlights: ["样本量：21 人", "研究类型：观察性、无随机对照", "结局：IRLS、ISI 等量表"],
+    source: "Fernando L, et al. Sleep Europe 2024, P742；05_学习资料/07.05_rsl.pptx",
+    boundary: "RLS 不是达利雷生中国获批适应证；不能替代铁代谢、药物诱因、神经系统疾病及标准治疗评估。",
+    keywords: ["RLS", "不宁腿", "IRLS", "腿动", "观察性研究", "超适应证", "铁蛋白"],
+  },
+  {
+    id: "ad-evidence-status",
+    category: "场景问答",
+    question: "AD／轻度认知障碍合并失眠的证据现状是什么？",
+    answer: "所提供幻灯显示，食欲素系统与 AD 睡眠障碍存在机制研究，部分已发表干预数据来自苏沃雷生；达利雷生在 MCI／轻中度 AD 合并失眠中的资料主要为在研试验设计，尚不能当作已证实疗效。",
+    highlights: ["机制相关不等于疾病修饰", "不同 DORA 的证据不能互相替代", "达利雷生资料：在研试验设计"],
+    source: "05_学习资料/07.03_AD 相关失眠新进展：来自食欲素的新视角.pptx（DARIDOR-ALZ：NCT05924425）",
+    boundary: "达利雷生未获批治疗 AD、MCI 或认知下降；不得外推为延缓 AD 进展或降低 Aβ／tau 的确定结论。",
+    keywords: ["AD", "阿尔茨海默病", "MCI", "认知障碍", "DARIDOR-ALZ", "Aβ", "tau", "在研"],
+  },
+  {
+    id: "post-stroke-insomnia-boundary",
+    category: "场景问答",
+    question: "卒中后失眠场景中，产品证据怎样落位？",
+    answer: "卒中后失眠负担较高，但所提供专题幻灯主要整合卒中睡眠管理和一般成人失眠证据，并未提供达利雷生改善卒中结局的专门随机对照证据。交流重点应回到失眠诊断、共病筛查与用药安全。",
+    highlights: ["先区分卒中后失眠与其他睡眠障碍", "核对吞咽、跌倒、认知和多重用药风险", "不外推至卒中复发或功能恢复"],
+    source: "05_学习资料/07.06_卒中相关失眠管理的现状与进展_v2.0.pptx；中国失眠诊疗指南",
+    boundary: "获批适应证仍是成人失眠；不能声称达利雷生能够改善神经功能、预防卒中复发或促进卒中康复。",
+    keywords: ["卒中", "脑卒中", "卒中后失眠", "AIS", "TIA", "康复", "多重用药", "证据边界"],
+  },
+  {
+    id: "migraine-insomnia-boundary",
+    category: "场景问答",
+    question: "偏头痛合并失眠时可以怎样讨论？",
+    answer: "提供的专题资料支持偏头痛与失眠需要双向筛查，但其中达利雷生内容主要来自成人失眠研究。可以讨论失眠症状和治疗目标，不能据此推断其可预防或治疗偏头痛。",
+    highlights: ["识别失眠与偏头痛的双向影响", "核对镇痛药、预防药及中枢抑制剂", "产品证据仍以成人失眠终点为主"],
+    source: "05_学习资料/医学幻灯/偏头痛专题/偏头痛合并失眠治疗进展及展望.pptx；盐酸达利雷生片说明书",
+    boundary: "偏头痛不是获批适应证；头痛同时也是临床试验中常见不良反应之一，需避免把共病讨论变成疗效暗示。",
+    keywords: ["偏头痛", "头痛", "共病失眠", "镇痛药", "预防药", "超适应证", "双向筛查"],
+  },
+  {
+    id: "blood-pressure-weight-boundary",
+    category: "安全性",
+    question: "能否说达利雷生“完全不影响血压、食欲和体重”？",
+    answer: "不能使用绝对表述。III 期研究和说明书未把持续血压或体重改变列为突出的常见安全性信号，但“未观察到明确趋势”或“未作为常见不良反应报告”不等于个体绝对不会发生变化。",
+    highlights: ["避免“完全不影响”", "结合基线共病和其他药物", "异常变化按临床需要监测与评估"],
+    source: "Mignot E, et al. Lancet Neurol. 2022；盐酸达利雷生片说明书；《达利雷生 FAQ》V2 问题 19–20",
+    boundary: "食欲素的生物学功能不能直接推导临床体重效应；个体血压或体重变化也不能未经评估即归因或排除药物。",
+    keywords: ["血压", "高血压", "低血压", "体重", "食欲", "代谢", "完全不影响", "安全性"],
+  },
+  {
     id: "bzd-switching",
     category: "场景问答",
     question: "遇到 BZD 减停或转换问题，MSL 应如何回应？",
@@ -1907,7 +2027,7 @@ function KnowledgePanel({ onNotice }: { onNotice: (message: string) => void }) {
     "场景问答",
     "合规边界",
   ];
-  const popularQueries = ["OSA 呼吸安全", "CYP3A4", "老年 跌倒", "CBT-I", "BZD 转换", "日间功能"];
+  const popularQueries = ["OSA 呼吸安全", "梦魇 异常做梦", "肾功能", "DORA 比较", "RLS", "AD 在研", "BZD 转换", "日间功能"];
   const normalized = query.trim().toLowerCase();
   const visible = productKnowledgeSeed.filter((item) => {
     if (category !== "全部" && item.category !== category) return false;
@@ -1942,7 +2062,7 @@ function KnowledgePanel({ onNotice }: { onNotice: (message: string) => void }) {
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="输入关键词，如：OSA、剂量、CYP3A4、BZD 转换…"
+            placeholder="输入关键词，如：OSA、剂量、梦魇、肾功能、RLS…"
             aria-label="搜索产品知识"
           />
           {query && <button onClick={() => setQuery("")} aria-label="清空搜索">×</button>}
@@ -1952,8 +2072,8 @@ function KnowledgePanel({ onNotice }: { onNotice: (message: string) => void }) {
           {popularQueries.map((item) => <button key={item} onClick={() => setQuery(item)}>{item}</button>)}
         </div>
         <div className="knowledge-corpus-summary">
-          <div><span>资料库已扫描</span><strong>123 份可读取资料</strong></div>
-          <p>说明书优先 · 核心研究与指南补充 · 培训材料仅作场景参考</p>
+          <div><span>资料库已扫描</span><strong>123 份去重可读资料</strong></div>
+          <p>覆盖 FAQ、学习资料、科室幻灯与相关文献 · 说明书优先，原始研究交叉核验</p>
           <small>公开网页只发布核验后的摘要，不上传原始文件</small>
         </div>
       </section>
