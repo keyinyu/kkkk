@@ -20,6 +20,404 @@
   --shadow: 0 18px 52px rgba(10, 30, 63, 0.10);
   --shadow-soft: 0 8px 28px rgba(10, 30, 63, 0.065);
 }
+/* Manual verification cards, deletion controls and legibility pass */
+body {
+  font-weight: 540;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font-weight: 620;
+}
+
+.nav-caption {
+  font-size: 12px !important;
+  font-weight: 820 !important;
+}
+
+.nav-item {
+  font-size: 14px !important;
+  font-weight: 720 !important;
+}
+
+.nav-count,
+.top-segmented button,
+.top-text-action,
+.sidebar-stats span {
+  font-size: 12px !important;
+  font-weight: 720 !important;
+}
+
+.page-title h1 {
+  font-weight: 800;
+}
+
+.page-title > div > span {
+  color: #536981;
+  font-size: 15px !important;
+  font-weight: 580 !important;
+  line-height: 1.75;
+}
+
+.eyebrow,
+.section-kicker {
+  font-size: 12px !important;
+  font-weight: 840 !important;
+}
+
+.primary-button,
+.secondary-button,
+.danger-button {
+  font-size: 14px !important;
+  font-weight: 760 !important;
+}
+
+.knowledge-title-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.knowledge-add-button {
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.knowledge-status,
+.knowledge-popular small,
+.knowledge-popular button,
+.knowledge-corpus-summary span,
+.knowledge-corpus-summary p,
+.knowledge-corpus-summary small,
+.knowledge-category-strip button,
+.knowledge-result-heading > div,
+.knowledge-result-heading small,
+.knowledge-card-head > div > span,
+.knowledge-source small,
+.knowledge-boundary b,
+.knowledge-compliance b,
+.knowledge-compliance p {
+  font-size: 13px !important;
+  font-weight: 650 !important;
+}
+
+.knowledge-search-box input {
+  font-size: 17px !important;
+  font-weight: 650 !important;
+}
+
+.knowledge-card h2 {
+  font-size: 20px !important;
+  font-weight: 800 !important;
+}
+
+.knowledge-answer,
+.knowledge-source p,
+.knowledge-boundary p {
+  font-size: 15px !important;
+  font-weight: 560 !important;
+  line-height: 1.78;
+}
+
+.knowledge-highlights span,
+.knowledge-expand,
+.knowledge-card-actions button {
+  font-size: 13px !important;
+  font-weight: 720 !important;
+}
+
+.knowledge-card.manual::before {
+  background: #b47a68;
+}
+
+.knowledge-card-head > div:first-child,
+.knowledge-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.knowledge-card-head > div:first-child > span {
+  border-radius: 999px;
+  background: #edf3f9;
+  padding: 6px 10px;
+  color: #446989;
+}
+
+.knowledge-card-head > div:first-child > b {
+  border-radius: 999px;
+  background: #fff0e9;
+  padding: 6px 10px;
+  color: #9a5f50;
+  font-size: 12px;
+  font-weight: 780;
+}
+
+.knowledge-card-actions button {
+  border: 0;
+  background: transparent;
+  color: #1e4d8c;
+}
+
+.knowledge-card-actions .knowledge-delete-button,
+.expert-card-actions .expert-delete-button,
+.trip-delete-button {
+  color: #a55362;
+}
+
+.knowledge-manual-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+  border: 1px solid #ecd9d2;
+  border-radius: 16px;
+  background: #fff8f4;
+  padding: 14px 15px;
+}
+
+.knowledge-manual-note > span {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 11px;
+  background: #b36f62;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.knowledge-manual-note p {
+  margin: 0;
+  color: #755f5c;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.knowledge-manual-note strong {
+  display: block;
+  margin-bottom: 2px;
+  color: #6f4e4a;
+  font-size: 14px;
+}
+
+.knowledge-form-grid textarea {
+  min-height: 94px;
+  resize: vertical;
+}
+
+.knowledge-form-grid label > span,
+.knowledge-form-grid input,
+.knowledge-form-grid select,
+.knowledge-form-grid textarea {
+  font-size: 14px;
+  font-weight: 620;
+}
+
+.expert-summary span,
+.expert-card-top p,
+.expert-hospital,
+.focus-box small,
+.expert-card-stats,
+.expert-card-footer small,
+.expert-card-footer button {
+  font-size: 13px !important;
+  font-weight: 620 !important;
+}
+
+.expert-card h3 {
+  font-size: 18px !important;
+  font-weight: 800 !important;
+}
+
+.focus-box strong {
+  font-size: 15px !important;
+  font-weight: 720 !important;
+}
+
+.expert-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.expert-card-actions .expert-delete-button {
+  border-left: 1px solid #e5dce0;
+  border-radius: 0;
+  padding-left: 10px;
+}
+
+.travel-connect-card small,
+.travel-connect-card p,
+.travel-connect-card button,
+.trip-row time,
+.trip-route span,
+.trip-assets span,
+.trip-status,
+.trip-delete-button {
+  font-size: 13px !important;
+  font-weight: 650 !important;
+}
+
+.travel-connect-card strong,
+.trip-route strong {
+  font-size: 16px !important;
+  font-weight: 760 !important;
+}
+
+.trip-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.trip-delete-button {
+  min-height: 32px;
+  border: 1px solid #ead7dc;
+  border-radius: 10px;
+  background: #fff8fa;
+  padding: 5px 10px;
+}
+
+.travel-empty {
+  display: grid;
+  min-height: 280px;
+  place-items: center;
+  align-content: center;
+  border: 1px dashed #cbd9e7;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, .82);
+  padding: 32px;
+  text-align: center;
+}
+
+.travel-empty > span {
+  color: #49749f;
+  font-size: 36px;
+}
+
+.travel-empty h2 {
+  margin: 8px 0 5px;
+  font-size: 21px;
+}
+
+.travel-empty p {
+  margin: 0 0 16px;
+  color: #667b91;
+  font-size: 14px;
+}
+
+.delete-modal > p,
+.modal-foot p,
+.form-grid label > span,
+.form-grid input,
+.form-grid select,
+.content-tabs textarea {
+  font-size: 14px !important;
+  font-weight: 580 !important;
+}
+
+@media (max-width: 680px) {
+  body {
+    font-size: 17px !important;
+  }
+
+  .knowledge-title-actions {
+    width: 100%;
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .knowledge-status,
+  .knowledge-add-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .knowledge-status,
+  .knowledge-popular button,
+  .knowledge-corpus-summary span,
+  .knowledge-corpus-summary p,
+  .knowledge-corpus-summary small,
+  .knowledge-category-strip button,
+  .knowledge-result-heading > div,
+  .knowledge-result-heading small,
+  .knowledge-card-head > div > span,
+  .knowledge-card-head > div > b,
+  .knowledge-highlights span,
+  .knowledge-source small,
+  .knowledge-boundary b,
+  .knowledge-expand,
+  .knowledge-card-actions button {
+    font-size: 13px !important;
+  }
+
+  .knowledge-card h2 {
+    font-size: 21px !important;
+  }
+
+  .knowledge-answer,
+  .knowledge-source p,
+  .knowledge-boundary p {
+    font-size: 16px !important;
+  }
+
+  .knowledge-card-head {
+    align-items: flex-start;
+  }
+
+  .knowledge-card-head > div:first-child,
+  .knowledge-card-actions {
+    flex-wrap: wrap;
+  }
+
+  .expert-card-top p,
+  .expert-hospital,
+  .focus-box small,
+  .expert-card-stats,
+  .expert-card-footer small,
+  .expert-card-footer button,
+  .travel-connect-card small,
+  .travel-connect-card p,
+  .travel-connect-card button,
+  .trip-row time,
+  .trip-route span,
+  .trip-assets span,
+  .trip-status,
+  .trip-delete-button {
+    font-size: 14px !important;
+  }
+
+  .expert-card h3,
+  .travel-connect-card strong,
+  .trip-route strong {
+    font-size: 17px !important;
+  }
+
+  .expert-card-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .trip-row-actions {
+    justify-content: flex-start;
+  }
+
+  .knowledge-card-modal {
+    padding: 21px 17px max(22px, env(safe-area-inset-bottom));
+  }
+}
+
 
 * {
   box-sizing: border-box;

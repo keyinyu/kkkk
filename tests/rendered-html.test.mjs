@@ -40,11 +40,18 @@ test("builds the MedInsight MSL workbench surface", async () => {
   assert.match(workbench, /RLS／不宁腿综合征共病失眠/);
   assert.match(workbench, /卒中后失眠场景中/);
   assert.match(workbench, /偏头痛合并失眠时/);
+  assert.match(workbench, /新增核验卡片/);
+  assert.match(workbench, /medinsight\.knowledge\.manual\.v1/);
+  assert.match(workbench, /删除这份专家档案/);
+  assert.match(workbench, /删除这段出差行程/);
   assert.match(workbench, /NICE Technology Appraisal TA922/);
   assert.match(workbench, /不能表述为“绝对不抑制呼吸”/);
   assert.match(workbench, /medinsight\.records\.v1/);
   assert.match(css, /\.mobile-header/);
   assert.match(css, /\.knowledge-search-hero/);
+  assert.match(css, /\.knowledge-add-button/);
+  assert.match(css, /\.expert-delete-button/);
+  assert.match(css, /\.trip-delete-button/);
   assert.match(css, /env\(safe-area-inset-bottom\)/);
   assert.match(manifest, /"display": "standalone"/);
   assert.match(workbench, /基于 · 原因/);

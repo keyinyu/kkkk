@@ -76,6 +76,7 @@ type ProductKnowledge = {
   source: string;
   boundary: string;
   keywords: string[];
+  manual?: boolean;
 };
 
 const expertsSeed: Expert[] = [
@@ -813,6 +814,8 @@ export default function MedInsightWorkbench() {
   const [recordDraftKind, setRecordDraftKind] = useState<RecordKind>("拜访");
   const [editingRecord, setEditingRecord] = useState<MslRecord | null>(null);
   const [recordToDelete, setRecordToDelete] = useState<MslRecord | null>(null);
+  const [expertToDelete, setExpertToDelete] = useState<Expert | null>(null);
+  const [tripToDelete, setTripToDelete] = useState<Trip | null>(null);
   const [expertModal, setExpertModal] = useState(false);
   const [toast, setToast] = useState("");
   const [localReady, setLocalReady] = useState(false);
@@ -975,6 +978,18 @@ export default function MedInsightWorkbench() {
     } catch {
       // The interface remains usable during local preview.
     }
+  };
+
+  const deleteExpert = (expert: Expert) => {
+    setExperts((current) => current.filter((item) => item.id !== expert.id));
+    setExpertToDelete(null);
+    setToast(`${expert.name}的专家档案已删除，既往记录仍然保留`);
+  };
+
+  const deleteTrip = (trip: Trip) => {
+    setTrips((current) => current.filter((item) => item.id !== trip.id));
+    setTripToDelete(null);
+    setToast(`${trip.from}至${trip.to}的出差行程已删除`);
   };
 
   const importExperts = (event: ChangeEvent<HTMLInputElement>) => {
@@ -1191,6 +1206,7 @@ export default function MedInsightWorkbench() {
               records={records}
               onAdd={() => setExpertModal(true)}
               onImport={() => fileInput.current?.click()}
+              onDelete={setExpertToDelete}
               openAnalysis={openAnalysis}
             />
           )}
@@ -1203,6 +1219,7 @@ export default function MedInsightWorkbench() {
                 setTrips((current) => [trip, ...current]);
                 setToast("出差行程已保存，可继续补充车票与住宿");
               }}
+              onDelete={setTripToDelete}
               onNotice={setToast}
             />
           )}
@@ -1248,6 +1265,26 @@ export default function MedInsightWorkbench() {
           record={recordToDelete}
           onClose={() => setRecordToDelete(null)}
           onConfirm={() => deleteRecord(recordToDelete)}
+        />
+      )}
+      {expertToDelete && (
+        <DeleteEntityModal
+          eyebrow="DELETE EXPERT"
+          title="删除这份专家档案？"
+          description={`“${expertToDelete.name} · ${expertToDelete.hospital}”将从专家列表移除，既往拜访、研究和洞察记录仍会保留。`}
+          confirmLabel="确认删除专家"
+          onClose={() => setExpertToDelete(null)}
+          onConfirm={() => deleteExpert(expertToDelete)}
+        />
+      )}
+      {tripToDelete && (
+        <DeleteEntityModal
+          eyebrow="DELETE TRIP"
+          title="删除这段出差行程？"
+          description={`“${tripToDelete.dateRange} · ${tripToDelete.from}至${tripToDelete.to}”及已记录的交通、住宿信息将从行程列表移除。`}
+          confirmLabel="确认删除行程"
+          onClose={() => setTripToDelete(null)}
+          onConfirm={() => deleteTrip(tripToDelete)}
         />
       )}
       {toast && <div className="toast">✓ {toast}</div>}
@@ -1958,12 +1995,14 @@ function ExpertsPanel({
   records,
   onAdd,
   onImport,
+  onDelete,
   openAnalysis,
 }: {
   experts: Expert[];
   records: MslRecord[];
   onAdd: () => void;
   onImport: () => void;
+  onDelete: (expert: Expert) => void;
   openAnalysis: (record: MslRecord) => void;
 }) {
   const [filter, setFilter] = useState<"全部" | ExpertTag>("全部");
@@ -2003,7 +2042,10 @@ function ExpertsPanel({
               <div className="expert-card-stats"><span><b>{expert.visits}</b> 次交流</span><span><b>{latest ? 1 : 0}</b> 条洞察</span><span><b>{latest?.insightTag === "待跟进" ? 1 : 0}</b> 待跟进</span></div>
               <div className="expert-card-footer">
                 <small>{latest ? `最近：${latest.date}` : "尚未拜访"}</small>
-                <button disabled={!latest} onClick={() => latest && openAnalysis(latest)}>查看画像 →</button>
+                <div className="expert-card-actions">
+                  <button disabled={!latest} onClick={() => latest && openAnalysis(latest)}>查看画像 →</button>
+                  <button className="expert-delete-button" onClick={() => onDelete(expert)} aria-label={`删除${expert.name}的专家档案`}>删除</button>
+                </div>
               </div>
             </article>
           );
@@ -2017,6 +2059,10 @@ function KnowledgePanel({ onNotice }: { onNotice: (message: string) => void }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"全部" | KnowledgeCategory>("全部");
   const [expanded, setExpanded] = useState<string | null>(productKnowledgeSeed[0].id);
+  const [manualKnowledge, setManualKnowledge] = useState<ProductKnowledge[]>([]);
+  const [showAddCard, setShowAddCard] = useState(false);
+  const [manualToDelete, setManualToDelete] = useState<ProductKnowledge | null>(null);
+  const [knowledgeReady, setKnowledgeReady] = useState(false);
   const categories: ("全部" | KnowledgeCategory)[] = [
     "全部",
     "基础信息",
@@ -2027,9 +2073,36 @@ function KnowledgePanel({ onNotice }: { onNotice: (message: string) => void }) {
     "场景问答",
     "合规边界",
   ];
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem("medinsight.knowledge.manual.v1");
+      if (stored) {
+        const parsed = JSON.parse(stored) as ProductKnowledge[];
+        if (Array.isArray(parsed)) {
+          setManualKnowledge(
+            parsed
+              .filter((item) => item && item.question && item.answer && item.source)
+              .map((item) => ({ ...item, manual: true })),
+          );
+        }
+      }
+    } catch {
+      onNotice("手动核验卡片读取失败，请重新添加");
+    } finally {
+      setKnowledgeReady(true);
+    }
+  }, [onNotice]);
+
+  useEffect(() => {
+    if (!knowledgeReady) return;
+    window.localStorage.setItem("medinsight.knowledge.manual.v1", JSON.stringify(manualKnowledge));
+  }, [knowledgeReady, manualKnowledge]);
+
+  const allKnowledge = [...manualKnowledge, ...productKnowledgeSeed];
   const popularQueries = ["OSA 呼吸安全", "梦魇 异常做梦", "肾功能", "DORA 比较", "RLS", "AD 在研", "BZD 转换", "日间功能"];
   const normalized = query.trim().toLowerCase();
-  const visible = productKnowledgeSeed.filter((item) => {
+  const visible = allKnowledge.filter((item) => {
     if (category !== "全部" && item.category !== category) return false;
     if (!normalized) return true;
     const haystack = [item.question, item.answer, item.source, item.boundary, ...item.highlights, ...item.keywords]
@@ -2037,6 +2110,22 @@ function KnowledgePanel({ onNotice }: { onNotice: (message: string) => void }) {
       .toLowerCase();
     return normalized.split(/\s+/).every((term) => haystack.includes(term));
   });
+
+  const addManualCard = (item: ProductKnowledge) => {
+    setManualKnowledge((current) => [item, ...current]);
+    setExpanded(item.id);
+    setCategory("全部");
+    setQuery("");
+    setShowAddCard(false);
+    onNotice("核验卡片已添加，并标记为待核验");
+  };
+
+  const deleteManualCard = (item: ProductKnowledge) => {
+    setManualKnowledge((current) => current.filter((card) => card.id !== item.id));
+    if (expanded === item.id) setExpanded(null);
+    setManualToDelete(null);
+    onNotice("手动核验卡片已删除");
+  };
 
   const copySummary = async (item: ProductKnowledge) => {
     const text = `${item.question}\n${item.answer}\n\n关键点：${item.highlights.join("；")}\n来源：${item.source}\n边界：${item.boundary}`;
@@ -2054,7 +2143,12 @@ function KnowledgePanel({ onNotice }: { onNotice: (message: string) => void }) {
         eyebrow="PRODUCT KNOWLEDGE QUICK FINDER"
         title="产品知识快检"
         description="围绕机制、用法用量、循证、安全性与场景问题快速定位答案；每条结果同时保留来源、证据层级和适用边界。"
-        action={<span className="knowledge-status"><i />{productKnowledgeSeed.length} 条核验卡片 · 医学备访</span>}
+        action={
+          <div className="knowledge-title-actions">
+            <span className="knowledge-status"><i />{productKnowledgeSeed.length} 条已核验{manualKnowledge.length ? ` · ${manualKnowledge.length} 条待核验` : ""}</span>
+            <button className="primary-button large knowledge-add-button" onClick={() => setShowAddCard(true)}>＋ 新增核验卡片</button>
+          </div>
+        }
       />
       <section className="knowledge-search-hero">
         <div className="knowledge-search-box">
@@ -2091,10 +2185,13 @@ function KnowledgePanel({ onNotice }: { onNotice: (message: string) => void }) {
           {visible.map((item) => {
             const isExpanded = expanded === item.id;
             return (
-              <article className={`knowledge-card category-${item.category} ${isExpanded ? "expanded" : ""}`} key={item.id}>
+              <article className={`knowledge-card category-${item.category} ${item.manual ? "manual" : ""} ${isExpanded ? "expanded" : ""}`} key={item.id}>
                 <div className="knowledge-card-head">
-                  <span>{item.category}</span>
-                  <button onClick={() => copySummary(item)}>复制要点</button>
+                  <div><span>{item.category}</span>{item.manual && <b>待核验 · 手动</b>}</div>
+                  <div className="knowledge-card-actions">
+                    <button onClick={() => copySummary(item)}>复制要点</button>
+                    {item.manual && <button className="knowledge-delete-button" onClick={() => setManualToDelete(item)}>删除</button>}
+                  </div>
                 </div>
                 <h2>{item.question}</h2>
                 <p className="knowledge-answer">{item.answer}</p>
@@ -2121,7 +2218,66 @@ function KnowledgePanel({ onNotice }: { onNotice: (message: string) => void }) {
         <span>!</span>
         <div><b>医学合规提示</b><p>本模块仅用于内部医学准备，不替代最新版中国说明书、公司获批材料或临床判断；对外交流前请核对原文、适应证、剂量、不良反应与警示。</p></div>
       </div>
+      {showAddCard && <KnowledgeCardModal onClose={() => setShowAddCard(false)} onSave={addManualCard} />}
+      {manualToDelete && (
+        <DeleteEntityModal
+          eyebrow="DELETE KNOWLEDGE CARD"
+          title="删除这张手动核验卡片？"
+          description={`“${manualToDelete.question}”将从当前设备移除，资料库中的已核验卡片不会受影响。`}
+          confirmLabel="确认删除卡片"
+          onClose={() => setManualToDelete(null)}
+          onConfirm={() => deleteManualCard(manualToDelete)}
+        />
+      )}
     </>
+  );
+}
+
+function KnowledgeCardModal({
+  onClose,
+  onSave,
+}: {
+  onClose: () => void;
+  onSave: (item: ProductKnowledge) => void;
+}) {
+  const [category, setCategory] = useState<KnowledgeCategory>("场景问答");
+  const splitValues = (value: FormDataEntryValue | null) =>
+    String(value ?? "")
+      .split(/[\n,，;；]+/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    onSave({
+      id: `manual-${Date.now()}`,
+      category,
+      question: String(data.get("question") || "待核验问题"),
+      answer: String(data.get("answer") || "待补充答案"),
+      highlights: splitValues(data.get("highlights")),
+      source: String(data.get("source") || "待核对来源"),
+      boundary: String(data.get("boundary") || "对外使用前需完成医学、法规与合规核验。"),
+      keywords: splitValues(data.get("keywords")),
+      manual: true,
+    });
+  };
+  return (
+    <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      <form className="modal compact-modal knowledge-card-modal" onSubmit={submit}>
+        <div className="modal-head"><div><span className="section-kicker">NEW VERIFICATION CARD</span><h2>新增核验卡片</h2></div><button type="button" onClick={onClose} aria-label="关闭">×</button></div>
+        <div className="knowledge-manual-note"><span>待</span><p><strong>手动添加后默认标记为“待核验”</strong>请保留准确来源与适用边界；卡片保存在当前浏览器，不会上传原始资料。</p></div>
+        <div className="form-grid knowledge-form-grid">
+          <label><span>卡片分类</span><select value={category} onChange={(event) => setCategory(event.target.value as KnowledgeCategory)}>{(["基础信息", "用法用量", "循证证据", "安全性", "相互作用", "场景问答", "合规边界"] as KnowledgeCategory[]).map((item) => <option key={item}>{item}</option>)}</select></label>
+          <label><span>检索关键词</span><input name="keywords" placeholder="用逗号分隔，如：肾功能、透析" /></label>
+          <label className="full"><span>核验问题</span><input name="question" required placeholder="输入希望快速检索的问题" /></label>
+          <label className="full"><span>核验结论</span><textarea name="answer" required placeholder="写入简洁、可核对的医学结论" /></label>
+          <label className="full"><span>关键点</span><textarea name="highlights" placeholder="每行一个关键点，或用分号分隔" /></label>
+          <label className="full"><span>证据来源</span><input name="source" required placeholder="说明书章节、文献、指南或内部资料名称" /></label>
+          <label className="full"><span>适用边界</span><textarea name="boundary" required placeholder="注明人群、研究设计、适应证或不能外推的范围" /></label>
+        </div>
+        <div className="modal-foot"><p>建议完成原文核验后再复制用于备访材料。</p><button type="button" className="secondary-button" onClick={onClose}>取消</button><button className="primary-button large">保存待核验卡片</button></div>
+      </form>
+    </div>
   );
 }
 
@@ -2189,10 +2345,12 @@ function LibraryPanel() {
 function TravelPanel({
   trips,
   onAdd,
+  onDelete,
   onNotice,
 }: {
   trips: Trip[];
   onAdd: (trip: Trip) => void;
+  onDelete: (trip: Trip) => void;
   onNotice: (message: string) => void;
 }) {
   const [showModal, setShowModal] = useState(false);
@@ -2228,7 +2386,7 @@ function TravelPanel({
         description="把会议或拜访对应的交通、住宿与行程放在一起，记录模块仍保持医学内容本身。"
         action={<button className="primary-button large" onClick={() => setShowModal(true)}>＋ 新增出差</button>}
       />
-      <section className="travel-overview">
+      {trips.length ? <section className="travel-overview">
         <article className="travel-hero">
           <div className="travel-hero-top"><span>下一段行程</span><b>{trips[0]?.status}</b></div>
           <div className="route-line">
@@ -2249,7 +2407,7 @@ function TravelPanel({
           <div><small>住宿信息</small><strong>{trips[0]?.hotel}</strong><p>支持酒店订单、确认函与发票</p></div>
           <button onClick={() => onNotice("住宿信息入口已打开")}>接入 / 更新</button>
         </article>
-      </section>
+      </section> : <section className="travel-empty"><span>⌁</span><h2>还没有出差行程</h2><p>新增后可集中管理关联会议、交通与住宿信息。</p><button className="primary-button" onClick={() => setShowModal(true)}>＋ 新增出差</button></section>}
       <section className="trip-history">
         <div className="section-head"><div><span className="section-kicker">ALL TRIPS</span><h2>全部行程</h2></div><span>{trips.length} 段</span></div>
         {trips.map((trip) => (
@@ -2257,7 +2415,7 @@ function TravelPanel({
             <time>{trip.dateRange}</time>
             <div className="trip-route"><strong>{trip.from}<i>→</i>{trip.to}</strong><span>{trip.purpose}</span></div>
             <div className="trip-assets"><span>票 {trip.transport}</span><span>住 {trip.hotel}</span></div>
-            <b className={`trip-status ${trip.status === "已完成" ? "done" : ""}`}>{trip.status}</b>
+            <div className="trip-row-actions"><b className={`trip-status ${trip.status === "已完成" ? "done" : ""}`}>{trip.status}</b><button className="trip-delete-button" onClick={() => onDelete(trip)} aria-label={`删除${trip.from}至${trip.to}的出差行程`}>删除</button></div>
           </article>
         ))}
       </section>
@@ -2492,6 +2650,38 @@ function DeleteRecordModal({
         <div className="delete-modal-actions">
           <button className="secondary-button large" onClick={onClose}>取消</button>
           <button className="danger-button large" onClick={onConfirm}>确认删除</button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function DeleteEntityModal({
+  eyebrow,
+  title,
+  description,
+  confirmLabel,
+  onClose,
+  onConfirm,
+}: {
+  eyebrow: string;
+  title: string;
+  description: string;
+  confirmLabel: string;
+  onClose: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      <section className="modal delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-entity-title">
+        <button className="delete-modal-close" type="button" onClick={onClose} aria-label="关闭">×</button>
+        <span className="delete-icon">⌫</span>
+        <span className="section-kicker rose">{eyebrow}</span>
+        <h2 id="delete-entity-title">{title}</h2>
+        <p>{description}</p>
+        <div className="delete-modal-actions">
+          <button className="secondary-button large" onClick={onClose}>取消</button>
+          <button className="danger-button large" onClick={onConfirm}>{confirmLabel}</button>
         </div>
       </section>
     </div>
