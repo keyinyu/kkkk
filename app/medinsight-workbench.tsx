@@ -734,6 +734,130 @@ const analysisPlans: Record<
   },
 };
 
+type GeneratedAnalysis = (typeof analysisPlans)[RecordKind] & {
+  topic: string;
+  confidence: number;
+  matchedKeyword: string;
+  summary: string;
+};
+
+const analysisThemeRules: Array<{
+  topic: string;
+  keywords: string[];
+  confidence: number;
+  plan: Omit<GeneratedAnalysis, "topic" | "confidence" | "matchedKeyword" | "summary">;
+}> = [
+  {
+    topic: "生物节律",
+    keywords: ["生物节律", "昼夜节律", "节律", "时相", "睡眠窗口", "作息", "入睡时间", "起床时间", "晨间光照", "chronotype"],
+    confidence: 94,
+    plan: {
+      reason: "入睡时间、起床时间以及光照和活动安排共同影响睡眠—觉醒节律，需要先判断是否存在节律错位。",
+      belief: "应区分节律延迟、作息不规律与单纯失眠，并用连续记录确认稳定的时间模式后再讨论干预。",
+      action: "围绕睡眠日记、固定起床时间、晨间光照与用药时点整理节律管理框架，下次请专家确认适用人群与观察指标。",
+      gapTitle: "关注生物节律价值，仍需把节律类型和可观察指标说清",
+      accepted: "睡眠—觉醒节律与失眠症状需要一并评估",
+      concern: "缺少连续作息、光照和活动数据，难以判断具体节律问题",
+      evidence: "7–14 天睡眠日记、工作日与休息日差异、光照及用药时点记录",
+      cycle: "1–2 周后",
+      nextGoal: "请专家确认节律评估框架，并明确最值得连续记录的 3–5 个时间指标。",
+      materials: ["7–14 天睡眠日记模板", "睡眠时相与光照记录表", "节律管理证据摘要"],
+    },
+  },
+  {
+    topic: "呼吸安全与 OSA",
+    keywords: ["osa", "呼吸暂停", "呼吸安全", "低通气", "血氧", "copd", "打鼾"],
+    confidence: 93,
+    plan: analysisPlans.拜访,
+  },
+  {
+    topic: "BZD 减停与转换",
+    keywords: ["bzd", "苯二氮", "减停", "戒断", "转换", "交叉减量", "反跳"],
+    confidence: 92,
+    plan: {
+      reason: "减停或转换能否安全落地，取决于原药暴露、戒断风险、依从性和症状变化是否被连续记录。",
+      belief: "不能使用统一减量模板，应先完成个体风险分层，再确定节奏、量表和随访节点。",
+      action: "整理原药剂量、疗程、BWSQ／ISI 与转换完成率字段，用简化访视表和专家共同确认可执行路径。",
+      gapTitle: "认可减停需求，仍需个体化风险分层与过程记录",
+      accepted: "规范记录能降低减停与转换过程中的不确定性",
+      concern: "统一模板可能忽略依赖程度、共病和既往减药经历",
+      evidence: "原药暴露、戒断症状、ISI／BWSQ 和随访节点",
+      cycle: "7–10 天后",
+      nextGoal: "确认减停风险分层字段，并选择少量病例验证访视表的可执行性。",
+      materials: ["减停风险分层表", "BWSQ／ISI 量表说明", "个体化访视记录模板"],
+    },
+  },
+  {
+    topic: "情绪共病与联合用药",
+    keywords: ["ssri", "抑郁", "焦虑", "西酞普兰", "抗抑郁", "情绪", "联合用药"],
+    confidence: 91,
+    plan: analysisPlans.会议,
+  },
+  {
+    topic: "老年安全性与多重用药",
+    keywords: ["老年", "跌倒", "认知", "多重用药", "谵妄", "肌少症"],
+    confidence: 91,
+    plan: analysisPlans.研究,
+  },
+  {
+    topic: "剂量与相互作用",
+    keywords: ["cyp3a4", "相互作用", "肝功能", "肾功能", "剂量", "抑制剂", "诱导剂", "合并用药"],
+    confidence: 90,
+    plan: {
+      reason: "剂量判断必须同时结合器官功能、代谢通路与合并用药，单看常规剂量容易遗漏暴露变化。",
+      belief: "需要把患者分层和相互作用强度转化为可快速核对的剂量边界。",
+      action: "制作器官功能与 CYP3A4 联用速查表，并请专家确认高频合并用药和最易混淆的边界。",
+      gapTitle: "认可需要剂量分层，仍缺少便于临床核对的工具",
+      accepted: "器官功能和代谢相互作用会共同影响用药判断",
+      concern: "不同相互作用强度与特殊人群边界容易混淆",
+      evidence: "最新版说明书、相互作用研究和常见合并用药清单",
+      cycle: "1 周后",
+      nextGoal: "确认速查表是否覆盖科室最常见的剂量与合并用药问题。",
+      materials: ["剂量调整速查表", "CYP3A4 相互作用分层", "特殊人群说明书摘录"],
+    },
+  },
+];
+
+function firstRecordSentence(record: MslRecord) {
+  const sentence = record.content
+    .split(/[。！？\n]/)
+    .map((item) => item.trim())
+    .find(Boolean) ?? record.goal ?? record.title;
+  return sentence.length > 48 ? `${sentence.slice(0, 48)}…` : sentence;
+}
+
+function buildRecordAnalysis(record: MslRecord): GeneratedAnalysis {
+  const corpus = `${record.title} ${record.goal} ${record.content}`.toLowerCase();
+  const matchedRule = analysisThemeRules.find((rule) =>
+    rule.keywords.some((keyword) => corpus.includes(keyword.toLowerCase())),
+  );
+
+  const genericPlan = {
+    reason: `本次记录的核心讨论是“${firstRecordSentence(record)}”，分析应回到这一场景和专家原话。`,
+    belief: "专家已经表达了具体临床观察或顾虑，但仍需要把适用人群、判断依据与证据边界进一步结构化。",
+    action: "把本次表达整理为可核验的问题清单，下次围绕专家最关注的判断依据、证据缺口和可执行指标逐项确认。",
+    gapTitle: "已识别当前主题，仍需把专家判断转化为可核验的问题",
+    accepted: "本次记录中的临床问题值得继续讨论",
+    concern: "现有信息尚不足以明确适用人群、证据边界和执行条件",
+    evidence: "专家原话、目标患者特征、关键判断依据及相关原始证据",
+    cycle: "1–2 周后",
+    nextGoal: "确认专家最关心的判断依据，并将本次讨论收敛为 2–3 个可回答的医学问题。",
+    materials: ["本次记录原文摘要", "医学问题核验清单", "相关原始证据目录"],
+  };
+  const plan = matchedRule?.plan ?? genericPlan;
+  const topic = matchedRule?.topic ?? "本次记录主题";
+  const matchedKeyword = matchedRule?.keywords.find((keyword) => corpus.includes(keyword.toLowerCase())) ?? "专家原话";
+  const sentencePart = (value: string) => value.replace(/[。！？；，\s]+$/g, "");
+
+  return {
+    ...plan,
+    topic,
+    confidence: matchedRule?.confidence ?? 86,
+    matchedKeyword,
+    summary: `基于${sentencePart(plan.reason)}，专家认为${sentencePart(plan.belief)}，因此我们可以${sentencePart(plan.action)}。`,
+  };
+}
+
 const tagClass: Record<ExpertTag | InsightTag, string> = {
   KOL: "tag-kol",
   新增KOL: "tag-new-kol",
@@ -1185,6 +1309,7 @@ export default function MedInsightWorkbench() {
               record={selectedRecord}
               records={records}
               onSelect={setSelectedRecord}
+              onBack={() => setView("records")}
               onEdit={() => editRecord(selectedRecord)}
               onDelete={() => setRecordToDelete(selectedRecord)}
               onTag={(tag) => {
@@ -1770,36 +1895,62 @@ function RecordCard({
 }
 
 function CalendarView({ records, openAnalysis }: { records: MslRecord[]; openAnalysis: (record: MslRecord) => void }) {
-  const cells = [
-    { day: 29, muted: true, key: "prev-29" },
-    { day: 30, muted: true, key: "prev-30" },
-    ...Array.from({ length: 31 }, (_, i) => ({ day: i + 1, muted: false, key: `day-${i + 1}` })),
-    ...Array.from({ length: 9 }, (_, i) => ({ day: i + 1, muted: true, key: `next-${i + 1}` })),
-  ];
+  const now = new Date();
+  const [visibleMonth, setVisibleMonth] = useState(() => ({
+    year: now.getFullYear(),
+    month: now.getMonth(),
+  }));
+  const toDateKey = (date: Date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  const todayKey = toDateKey(now);
+  const monthPrefix = `${visibleMonth.year}-${String(visibleMonth.month + 1).padStart(2, "0")}`;
+  const firstDay = new Date(visibleMonth.year, visibleMonth.month, 1);
+  const mondayOffset = (firstDay.getDay() + 6) % 7;
+  const gridStart = new Date(visibleMonth.year, visibleMonth.month, 1 - mondayOffset);
+  const cells = Array.from({ length: 42 }, (_, index) => {
+    const date = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + index);
+    return {
+      date,
+      dateKey: toDateKey(date),
+      day: date.getDate(),
+      muted: date.getMonth() !== visibleMonth.month,
+    };
+  });
+  const monthRecords = records.filter((record) => record.date.startsWith(monthPrefix));
+  const changeMonth = (delta: number) => {
+    setVisibleMonth((current) => {
+      const next = new Date(current.year, current.month + delta, 1);
+      return { year: next.getFullYear(), month: next.getMonth() };
+    });
+  };
+  const goToday = () => {
+    const today = new Date();
+    setVisibleMonth({ year: today.getFullYear(), month: today.getMonth() });
+  };
   return (
     <article className="calendar-card">
       <div className="calendar-head">
         <div className="month-controls">
-          <button aria-label="上个月">‹</button>
-          <strong>2026年7月</strong>
-          <button aria-label="下个月">›</button>
+          <button aria-label="上个月" onClick={() => changeMonth(-1)}>‹</button>
+          <strong>{visibleMonth.year}年{visibleMonth.month + 1}月</strong>
+          <button aria-label="下个月" onClick={() => changeMonth(1)}>›</button>
         </div>
         <div className="calendar-legend" aria-label="四类记录图例">
           {(["拜访", "课题", "研究", "会议"] as RecordKind[]).map((item) => (
             <span key={item}><i style={{ background: kindMeta[item].color }} />{item}</span>
           ))}
         </div>
-        <span className="calendar-scope">当前视图 {records.length} 条</span>
-        <button className="today-button">今天</button>
+        <span className="calendar-scope">本月 {monthRecords.length} 条</span>
+        <button className="today-button" onClick={goToday}>今天</button>
       </div>
       <div className="calendar-week">
         {["一", "二", "三", "四", "五", "六", "日"].map((d) => <span key={d}>{d}</span>)}
       </div>
       <div className="calendar-grid">
         {cells.map((cell) => {
-          const dayRecords = cell.muted ? [] : records.filter((record) => record.day === cell.day);
+          const dayRecords = records.filter((record) => record.date === cell.dateKey);
           return (
-            <div className={`calendar-day ${cell.day === 31 && !cell.muted ? "today" : ""} ${cell.muted ? "muted-day" : ""}`} key={cell.key}>
+            <div className={`calendar-day ${cell.dateKey === todayKey ? "today" : ""} ${cell.muted ? "muted-day" : ""}`} key={cell.dateKey}>
               <span>{cell.day}</span>
               {dayRecords.map((record) => (
                 <button className="calendar-event" onClick={() => openAnalysis(record)} style={{ background: kindMeta[record.kind].soft, color: kindMeta[record.kind].color }} key={record.id}>
@@ -1857,6 +2008,7 @@ function AnalysisPanel({
   record,
   records,
   onSelect,
+  onBack,
   onTag,
   onEdit,
   onDelete,
@@ -1864,6 +2016,7 @@ function AnalysisPanel({
   record: MslRecord;
   records: MslRecord[];
   onSelect: (record: MslRecord) => void;
+  onBack: () => void;
   onTag: (tag: InsightTag) => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -1871,7 +2024,7 @@ function AnalysisPanel({
   const [running, setRunning] = useState(false);
   const [tab, setTab] = useState<"原始记录" | "文字转写">("文字转写");
   const language = recordLanguage[record.kind];
-  const plan = analysisPlans[record.kind];
+  const plan = buildRecordAnalysis(record);
   const analysisRecords = records.filter((item) => item.kind === "拜访" || item.kind === "研究");
   const runAnalysis = () => {
     setRunning(true);
@@ -1883,7 +2036,7 @@ function AnalysisPanel({
         eyebrow="洞察分析"
         title="从专家表达，形成下一步医学行动"
         description="原始记录与分析结果并列保留，按 MSL 逻辑提炼原因、专家观念、行动与证据缺口。"
-        action={<div className="title-actions"><button className="secondary-button large" onClick={onEdit}>修改记录</button><button className="secondary-button large danger-outline" onClick={onDelete}>删除</button><button className={`primary-button large ${running ? "loading" : ""}`} onClick={runAnalysis}>{running ? "正在分析…" : "重新分析"}</button></div>}
+        action={<div className="title-actions"><button className="analysis-back-button" onClick={onBack}>← 返回记录</button><button className="secondary-button large" onClick={onEdit}>修改记录</button><button className="secondary-button large danger-outline" onClick={onDelete}>删除</button><button className={`primary-button large ${running ? "loading" : ""}`} onClick={runAnalysis}>{running ? "正在分析…" : "重新分析"}</button></div>}
       />
       <div className="analysis-selector">
         <span>当前分析</span>
@@ -1914,7 +2067,7 @@ function AnalysisPanel({
           <div className="transcript">
             {tab === "原始记录" ? (
               <p>{record.content}</p>
-            ) : record.id === 1 ? (
+            ) : record.id === 1 && /OSA|呼吸暂停|呼吸安全/i.test(`${record.title} ${record.goal} ${record.content}`) ? (
               <>
                 <div className="speaker"><span>MSL</span><time>10:31</time></div>
                 <p>王主任您好，上次咱们聊到 OSA 患者用药的两难，您提到价格和准入证据的问题。我回去做了准备，今天想针对这两点再听听您的判断。</p>
@@ -1941,8 +2094,9 @@ function AnalysisPanel({
             <div className="analysis-card-title">
               <div className="ai-gem">✦</div>
               <div><span>MEDICAL INSIGHT</span><h2>核心医学见解</h2></div>
-              <span className="confidence">置信度 92%</span>
+              <span className="confidence">置信度 {plan.confidence}%</span>
             </div>
+            <div className="analysis-scope"><span>当前主题</span><strong>{plan.topic}</strong><i>匹配“{plan.matchedKeyword}”</i><small>仅使用本次记录的标题、目标与原文</small></div>
             <div className="logic-chain">
               <div className="logic-step reason"><span>01</span><small>基于 · 原因</small><p>{plan.reason}</p></div>
               <div className="logic-arrow">→</div>
@@ -1952,7 +2106,7 @@ function AnalysisPanel({
             </div>
             <div className="insight-plain">
               <span>一段话医学洞察</span>
-              <p>{record.insight}</p>
+              <p>{plan.summary}</p>
             </div>
             <div className="tag-decision">
               <span>洞察分类</span>
