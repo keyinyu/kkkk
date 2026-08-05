@@ -1,0 +1,266 @@
+/* Cross-device encrypted sync controls. Kept separate from the visual theme. */
+.sync-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #d6e2ee;
+  background: #fff;
+}
+
+.sync-entry i,
+.mobile-sync-button i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #9aa8b7;
+  box-shadow: 0 0 0 4px rgba(154, 168, 183, 0.12);
+}
+
+.sync-entry.connected i,
+.mobile-sync-button.connected i {
+  background: #4d9a83;
+  box-shadow: 0 0 0 4px rgba(77, 154, 131, 0.13);
+}
+
+.sync-entry.pending i,
+.mobile-sync-button.pending i {
+  background: #c78b35;
+  box-shadow: 0 0 0 4px rgba(199, 139, 53, 0.13);
+}
+
+.mobile-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-sync-button {
+  position: relative;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid #d6e2ee;
+  border-radius: 15px;
+  background: #fff;
+  color: #315f92;
+  font-size: 18px;
+}
+
+.mobile-sync-button i {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  width: 6px;
+  height: 6px;
+  border: 2px solid #fff;
+  box-shadow: none;
+}
+
+.sync-modal {
+  width: min(650px, 100%);
+}
+
+.sync-service-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  border: 1px solid #d5e4dd;
+  border-radius: 17px;
+  background: #edf7f2;
+  padding: 15px 17px;
+}
+
+.sync-service-note.waiting {
+  border-color: #eadfca;
+  background: #fbf5e9;
+}
+
+.sync-service-note > span {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 10px;
+  background: #fff;
+  color: #4d857c;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.sync-service-note.waiting > span {
+  color: #9b805d;
+}
+
+.sync-service-note strong {
+  color: #294b46;
+  font-size: 14px;
+}
+
+.sync-service-note.waiting strong {
+  color: #725b3e;
+}
+
+.sync-service-note p {
+  margin: 4px 0 0;
+  color: #658079;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.sync-service-note.waiting p {
+  color: #8b7658;
+}
+
+.sync-code-panel {
+  margin-top: 16px;
+  border: 1px solid #d7e3ef;
+  border-radius: 19px;
+  background: linear-gradient(145deg, #f8fbfe, #eef4fa);
+  padding: 18px;
+}
+
+.sync-code-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sync-code-heading div {
+  display: flex;
+  flex-direction: column;
+}
+
+.sync-code-heading small {
+  color: #6e8196;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.sync-code-heading strong {
+  margin-top: 3px;
+  color: #183552;
+  font-size: 14px;
+}
+
+.sync-code-heading button,
+.sync-disable {
+  border: 0;
+  background: transparent;
+  color: #315f92;
+  font-size: 12px;
+  font-weight: 720;
+}
+
+.sync-code-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.sync-code-input input {
+  min-width: 0;
+  height: 49px;
+  flex: 1;
+  border: 1px solid #cad9e8;
+  border-radius: 14px;
+  outline: 0;
+  background: #fff;
+  padding: 0 14px;
+  color: #0f3158;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 16px;
+  font-weight: 760;
+  letter-spacing: 0.5px;
+}
+
+.sync-code-input button {
+  height: 45px;
+  border: 1px solid #ccdbea;
+  border-radius: 13px;
+  background: #fff;
+  padding: 0 15px;
+  color: #315f92;
+  font-size: 12px;
+  font-weight: 720;
+}
+
+.sync-code-input button:disabled,
+.sync-modal-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.sync-code-panel > p {
+  margin: 11px 0 0;
+  color: #697d92;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.sync-modal-actions {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 9px;
+  margin-top: 18px;
+}
+
+.sync-modal-actions button:disabled {
+  transform: none;
+}
+
+.sync-disable {
+  display: block;
+  margin: 14px auto 0;
+  color: #9a6875;
+}
+
+@media (max-width: 680px) {
+  .sync-modal {
+    padding: 22px 18px max(22px, env(safe-area-inset-bottom));
+  }
+
+  .sync-service-note {
+    padding: 14px;
+  }
+
+  .sync-service-note strong,
+  .sync-code-heading strong {
+    font-size: 15px;
+  }
+
+  .sync-service-note p,
+  .sync-code-panel > p,
+  .sync-code-heading small,
+  .sync-code-heading button,
+  .sync-disable,
+  .sync-code-input button {
+    font-size: 13px;
+  }
+
+  .sync-code-panel {
+    padding: 15px;
+  }
+
+  .sync-code-input {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .sync-code-input input {
+    width: 100%;
+    min-height: 52px;
+    font-size: 15px;
+  }
+
+  .sync-code-input button {
+    min-height: 45px;
+  }
+
+  .sync-modal-actions {
+    grid-template-columns: 1fr;
+  }
+}

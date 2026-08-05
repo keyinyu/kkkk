@@ -7,15 +7,31 @@ import {
   useRef,
   useState,
 } from "react";
+import {
+  SYNC_DELETED_STORAGE,
+  SYNC_KEY_STORAGE,
+  createEmptyDeletedState,
+  fetchCloudState,
+  formatSyncKey,
+  generateSyncKey,
+  getSyncApiOrigin,
+  mergeWorkspaceStates,
+  normalizeSyncKey,
+  saveCloudState,
+} from "./cloud-sync";
+import type { CloudWorkspaceState, SyncDeletedState } from "./cloud-sync";
+import "./sync.css";
 
 type View = "overview" | "records" | "analysis" | "experts" | "knowledge" | "library" | "travel";
 type RecordKind = "拜访" | "课题" | "研究" | "会议";
 type ExpertTag = "KOL" | "新增KOL" | "普通";
 type InsightTag = "有用" | "待跟进" | "无用";
 type KnowledgeCategory = "基础信息" | "用法用量" | "循证证据" | "安全性" | "相互作用" | "场景问答" | "合规边界";
+type SyncStatus = "未开启" | "正在同步" | "已同步" | "等待云端" | "同步冲突" | "同步失败";
 
 type Expert = {
   id: number;
+  updatedAt?: string;
   name: string;
   hospital: string;
   department: string;
@@ -27,6 +43,7 @@ type Expert = {
 
 type MslRecord = {
   id: number;
+  updatedAt?: string;
   kind: RecordKind;
   date: string;
   day: number;
@@ -58,6 +75,7 @@ type MslRecord = {
 
 type Trip = {
   id: number;
+  updatedAt?: string;
   dateRange: string;
   from: string;
   to: string;
@@ -69,6 +87,7 @@ type Trip = {
 
 type ProductKnowledge = {
   id: string;
+  updatedAt?: string;
   category: KnowledgeCategory;
   question: string;
   answer: string;
@@ -933,6 +952,8 @@ export default function MedInsightWorkbench() {
   const [records, setRecords] = useState<MslRecord[]>(recordsSeed);
   const [experts, setExperts] = useState<Expert[]>(expertsSeed);
   const [trips, setTrips] = useState<Trip[]>(tripsSeed);
+  const [manualKnowledge, setManualKnowledge] = useState<ProductKnowledge[]>([]);
+  const [deletedEntities, setDeletedEntities] = useState<SyncDeletedState>(createEmptyDeletedState);
   const [selectedRecord, setSelectedRecord] = useState<MslRecord>(recordsSeed[0]);
   const [recordModal, setRecordModal] = useState(false);
   const [recordDraftKind, setRecordDraftKind] = useState<RecordKind>("拜访");
@@ -943,6 +964,20 @@ export default function MedInsightWorkbench() {
   const [expertModal, setExpertModal] = useState(false);
   const [toast, setToast] = useState("");
   const [localReady, setLocalReady] = useState(false);
+  const [syncKey, setSyncKey] = useState("");
+  const [syncModal, setSyncModal] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>("未开启");
+  const [lastSyncedAt, setLastSyncedAt] = useState("");
+  const [syncReady, setSyncReady] = useState(false);
+  const syncRevision = useRef(0);
+  const skipNextCloudPush = useRef(false);
+  const workspaceRef = useRef<CloudWorkspaceState>({
+    records: recordsSeed,
+    experts: expertsSeed,
+    trips: tripsSeed,
+    manualKnowledge: [],
+    deleted: createEmptyDeletedState(),
+  });
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -956,6 +991,9 @@ export default function MedInsightWorkbench() {
       const storedRecords = window.localStorage.getItem("medinsight.records.v1");
       const storedExperts = window.localStorage.getItem("medinsight.experts.v1");
       const storedTrips = window.localStorage.getItem("medinsight.trips.v1");
+      const storedManualKnowledge = window.localStorage.getItem("medinsight.knowledge.manual.v1");
+      const storedSyncKey = window.localStorage.getItem(SYNC_KEY_STORAGE);
+      const storedDeletedEntities = window.localStorage.getItem(SYNC_DELETED_STORAGE);
       if (storedRecords) {
         const parsed = JSON.parse(storedRecords) as MslRecord[];
         if (Array.isArray(parsed) && parsed.length) {
@@ -972,6 +1010,21 @@ export default function MedInsightWorkbench() {
         const parsed = JSON.parse(storedTrips) as Trip[];
         if (Array.isArray(parsed) && parsed.length) setTrips(parsed);
       }
+      if (storedManualKnowledge) {
+        const parsed = JSON.parse(storedManualKnowledge) as ProductKnowledge[];
+        if (Array.isArray(parsed)) {
+          setManualKnowledge(
+            parsed
+              .filter((item) => item && item.question && item.answer && item.source)
+              .map((item) => ({ ...item, manual: true })),
+          );
+        }
+      }
+      if (storedDeletedEntities) {
+        const parsed = JSON.parse(storedDeletedEntities) as Partial<SyncDeletedState>;
+        setDeletedEntities({ ...createEmptyDeletedState(), ...parsed });
+      }
+      if (storedSyncKey) setSyncKey(normalizeSyncKey(storedSyncKey));
     } catch {
       // Invalid browser data falls back to the curated seed content.
     } finally {
@@ -984,7 +1037,179 @@ export default function MedInsightWorkbench() {
     window.localStorage.setItem("medinsight.records.v1", JSON.stringify(records));
     window.localStorage.setItem("medinsight.experts.v1", JSON.stringify(experts));
     window.localStorage.setItem("medinsight.trips.v1", JSON.stringify(trips));
-  }, [experts, localReady, records, trips]);
+    window.localStorage.setItem("medinsight.knowledge.manual.v1", JSON.stringify(manualKnowledge));
+    window.localStorage.setItem(SYNC_DELETED_STORAGE, JSON.stringify(deletedEntities));
+  }, [deletedEntities, experts, localReady, manualKnowledge, records, trips]);
+
+  useEffect(() => {
+    workspaceRef.current = {
+      records,
+      experts,
+      trips,
+      manualKnowledge,
+      deleted: deletedEntities,
+    };
+  }, [deletedEntities, experts, manualKnowledge, records, trips]);
+
+  useEffect(() => {
+    if (!localReady) return;
+    if (!syncKey) {
+      setSyncReady(false);
+      setSyncStatus("未开启");
+      return;
+    }
+    if (!getSyncApiOrigin()) {
+      setSyncReady(false);
+      setSyncStatus("等待云端");
+      return;
+    }
+
+    let cancelled = false;
+    setSyncStatus("正在同步");
+    fetchCloudState(syncKey)
+      .then(async (payload) => {
+        if (cancelled) return;
+        if (!payload.state) {
+          const saved = await saveCloudState(syncKey, workspaceRef.current, 0);
+          if (cancelled) return;
+          syncRevision.current = saved.revision;
+          setLastSyncedAt(new Date(saved.updatedAt).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }));
+          setSyncReady(true);
+          setSyncStatus("已同步");
+          return;
+        }
+        const merged = mergeWorkspaceStates(payload.state, workspaceRef.current);
+        let revision = payload.revision;
+        let updatedAt = payload.updatedAt;
+        if (JSON.stringify(merged) !== JSON.stringify(payload.state)) {
+          const saved = await saveCloudState(syncKey, merged, payload.revision);
+          if (cancelled) return;
+          revision = saved.revision;
+          updatedAt = saved.updatedAt;
+        }
+        const cloudRecords = merged.records as MslRecord[];
+        skipNextCloudPush.current = true;
+        setRecords(cloudRecords);
+        setExperts(merged.experts as Expert[]);
+        setTrips(merged.trips as Trip[]);
+        setManualKnowledge((merged.manualKnowledge ?? []) as ProductKnowledge[]);
+        setDeletedEntities({ ...createEmptyDeletedState(), ...merged.deleted });
+        const firstInsight = cloudRecords.find((item) => item.kind === "拜访" || item.kind === "研究");
+        if (firstInsight) setSelectedRecord(firstInsight);
+        syncRevision.current = revision;
+        setLastSyncedAt(updatedAt ? new Date(updatedAt).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }) : "刚刚");
+        setSyncReady(true);
+        setSyncStatus("已同步");
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setSyncReady(false);
+        setSyncStatus("同步失败");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [localReady, syncKey]);
+
+  useEffect(() => {
+    if (!localReady || !syncKey || !syncReady) return;
+    if (skipNextCloudPush.current) {
+      skipNextCloudPush.current = false;
+      return;
+    }
+    setSyncStatus("正在同步");
+    const timer = window.setTimeout(() => {
+      const localState: CloudWorkspaceState = {
+        records,
+        experts,
+        trips,
+        manualKnowledge,
+        deleted: deletedEntities,
+      };
+      saveCloudState(syncKey, localState, syncRevision.current)
+        .then((payload) => {
+          syncRevision.current = payload.revision;
+          setLastSyncedAt(new Date(payload.updatedAt).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }));
+          setSyncStatus("已同步");
+        })
+        .catch(async (error: Error & { status?: number }) => {
+          if (error.status !== 409) {
+            setSyncStatus("同步失败");
+            return;
+          }
+          setSyncStatus("同步冲突");
+          try {
+            const latest = await fetchCloudState(syncKey);
+            if (!latest.state) return;
+            const merged = mergeWorkspaceStates(latest.state, localState);
+            const saved = await saveCloudState(syncKey, merged, latest.revision);
+            const cloudRecords = merged.records as MslRecord[];
+            skipNextCloudPush.current = true;
+            setRecords(cloudRecords);
+            setExperts(merged.experts as Expert[]);
+            setTrips(merged.trips as Trip[]);
+            setManualKnowledge((merged.manualKnowledge ?? []) as ProductKnowledge[]);
+            setDeletedEntities({ ...createEmptyDeletedState(), ...merged.deleted });
+            const firstInsight = cloudRecords.find((item) => item.kind === "拜访" || item.kind === "研究");
+            if (firstInsight) setSelectedRecord(firstInsight);
+            syncRevision.current = saved.revision;
+            setLastSyncedAt(new Date(saved.updatedAt).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }));
+            setSyncStatus("已同步");
+            setToast("两台设备的修改已合并并保存");
+          } catch {
+            setSyncStatus("同步失败");
+          }
+        });
+    }, 850);
+    return () => window.clearTimeout(timer);
+  }, [deletedEntities, experts, localReady, manualKnowledge, records, syncKey, syncReady, trips]);
+
+  useEffect(() => {
+    if (!syncKey || !syncReady) return;
+    let checking = false;
+    const pullIfNewer = async () => {
+      if (checking || document.visibilityState === "hidden") return;
+      checking = true;
+      try {
+        const payload = await fetchCloudState(syncKey);
+        if (payload.state && payload.revision > syncRevision.current) {
+          const merged = mergeWorkspaceStates(payload.state, workspaceRef.current);
+          const shouldPushMergedState = JSON.stringify(merged) !== JSON.stringify(payload.state);
+          const cloudRecords = merged.records as MslRecord[];
+          skipNextCloudPush.current = !shouldPushMergedState;
+          setRecords(cloudRecords);
+          setExperts(merged.experts as Expert[]);
+          setTrips(merged.trips as Trip[]);
+          setManualKnowledge((merged.manualKnowledge ?? []) as ProductKnowledge[]);
+          setDeletedEntities({ ...createEmptyDeletedState(), ...merged.deleted });
+          const firstInsight = cloudRecords.find((item) => item.kind === "拜访" || item.kind === "研究");
+          if (firstInsight) setSelectedRecord(firstInsight);
+          syncRevision.current = payload.revision;
+          setLastSyncedAt(payload.updatedAt ? new Date(payload.updatedAt).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }) : "刚刚");
+          setSyncStatus(shouldPushMergedState ? "正在同步" : "已同步");
+          setToast(shouldPushMergedState ? "正在合并两台设备的修改" : "已同步另一台设备上的修改");
+        }
+      } catch {
+        setSyncStatus("同步失败");
+      } finally {
+        checking = false;
+      }
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") void pullIfNewer();
+    };
+    const timer = window.setInterval(pullIfNewer, 5000);
+    window.addEventListener("focus", pullIfNewer);
+    window.addEventListener("online", pullIfNewer);
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", pullIfNewer);
+      window.removeEventListener("online", pullIfNewer);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [syncKey, syncReady]);
 
   useEffect(() => {
     if (window.location.hostname.endsWith(".github.io")) return;
@@ -1038,22 +1263,44 @@ export default function MedInsightWorkbench() {
     setRecordModal(true);
   };
 
+  const clearDeletedEntity = (group: keyof SyncDeletedState, id: string | number) => {
+    const entityId = String(id);
+    setDeletedEntities((current) => ({
+      ...current,
+      [group]: current[group].filter((item) => item.id !== entityId),
+    }));
+  };
+
+  const markDeletedEntity = (group: keyof SyncDeletedState, id: string | number) => {
+    const entityId = String(id);
+    const deletedAt = new Date().toISOString();
+    setDeletedEntities((current) => ({
+      ...current,
+      [group]: [
+        ...current[group].filter((item) => item.id !== entityId),
+        { id: entityId, deletedAt },
+      ],
+    }));
+  };
+
   const saveRecord = async (record: MslRecord) => {
     const isEditing = Boolean(editingRecord);
+    const savedRecord = { ...record, updatedAt: new Date().toISOString() };
+    clearDeletedEntity("records", savedRecord.id);
     setRecords((current) =>
       isEditing
-        ? current.map((item) => (item.id === record.id ? record : item))
-        : [record, ...current],
+        ? current.map((item) => (item.id === savedRecord.id ? savedRecord : item))
+        : [savedRecord, ...current],
     );
-    if (record.kind === "拜访" || record.kind === "研究") setSelectedRecord(record);
+    if (savedRecord.kind === "拜访" || savedRecord.kind === "研究") setSelectedRecord(savedRecord);
     setRecordModal(false);
     setEditingRecord(null);
     setToast(
       isEditing
         ? "记录修改已保存"
-        : record.kind === "拜访" || record.kind === "研究"
+        : savedRecord.kind === "拜访" || savedRecord.kind === "研究"
         ? "记录已保存，可继续生成医学洞察"
-        : record.kind === "课题"
+        : savedRecord.kind === "课题"
           ? "课题方案与数据入口已保存"
           : "会议日程已保存",
     );
@@ -1062,7 +1309,7 @@ export default function MedInsightWorkbench() {
       await fetch("/api/records", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(record),
+        body: JSON.stringify(savedRecord),
       });
     } catch {
       // The interface remains usable during local preview.
@@ -1070,6 +1317,7 @@ export default function MedInsightWorkbench() {
   };
 
   const deleteRecord = async (record: MslRecord) => {
+    markDeletedEntity("records", record.id);
     setRecords((current) => current.filter((item) => item.id !== record.id));
     if (selectedRecord.id === record.id) {
       const next = records.find(
@@ -1089,7 +1337,9 @@ export default function MedInsightWorkbench() {
   };
 
   const addExpert = async (expert: Expert) => {
-    setExperts((current) => [expert, ...current]);
+    const savedExpert = { ...expert, updatedAt: new Date().toISOString() };
+    clearDeletedEntity("experts", savedExpert.id);
+    setExperts((current) => [savedExpert, ...current]);
     setExpertModal(false);
     setToast(`${expert.name} 已加入专家列表`);
     if (window.location.hostname.endsWith(".github.io")) return;
@@ -1097,7 +1347,7 @@ export default function MedInsightWorkbench() {
       await fetch("/api/experts", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(expert),
+        body: JSON.stringify(savedExpert),
       });
     } catch {
       // The interface remains usable during local preview.
@@ -1105,12 +1355,14 @@ export default function MedInsightWorkbench() {
   };
 
   const deleteExpert = (expert: Expert) => {
+    markDeletedEntity("experts", expert.id);
     setExperts((current) => current.filter((item) => item.id !== expert.id));
     setExpertToDelete(null);
     setToast(`${expert.name}的专家档案已删除，既往记录仍然保留`);
   };
 
   const deleteTrip = (trip: Trip) => {
+    markDeletedEntity("trips", trip.id);
     setTrips((current) => current.filter((item) => item.id !== trip.id));
     setTripToDelete(null);
     setToast(`${trip.from}至${trip.to}的出差行程已删除`);
@@ -1133,6 +1385,7 @@ export default function MedInsightWorkbench() {
           rawTag === "KOL" || rawTag === "新增KOL" ? rawTag : "普通";
         return {
           id: Date.now() + index,
+          updatedAt: new Date().toISOString(),
           name: name || `导入专家 ${index + 1}`,
           hospital: hospital || "待补充医院",
           department: department || "待补充科室",
@@ -1151,6 +1404,33 @@ export default function MedInsightWorkbench() {
       event.target.value = "";
     };
     reader.readAsText(file, "utf-8");
+  };
+
+  const activateCloudSync = (value: string) => {
+    const normalized = normalizeSyncKey(value);
+    if (normalized.length < 20) {
+      setToast("同步码至少需要 20 位，请检查后重试");
+      return false;
+    }
+    window.localStorage.setItem(SYNC_KEY_STORAGE, normalized);
+    syncRevision.current = 0;
+    setSyncReady(false);
+    setSyncKey(normalized);
+    setSyncStatus(getSyncApiOrigin() ? "正在同步" : "等待云端");
+    setSyncModal(false);
+    setToast("同步码已保存；另一台设备输入同一同步码即可同步");
+    return true;
+  };
+
+  const disableCloudSync = () => {
+    window.localStorage.removeItem(SYNC_KEY_STORAGE);
+    syncRevision.current = 0;
+    setSyncReady(false);
+    setSyncKey("");
+    setSyncStatus("未开启");
+    setLastSyncedAt("");
+    setSyncModal(false);
+    setToast("已停止此设备的云端同步，本机记录仍会保留");
   };
 
   const exportRecords = () => {
@@ -1218,7 +1498,7 @@ export default function MedInsightWorkbench() {
           >
             <span className="nav-glyph knowledge-glyph">⌕</span>
             产品知识快检
-            <span className="nav-count">{productKnowledgeSeed.length}</span>
+            <span className="nav-count">{productKnowledgeSeed.length + manualKnowledge.length}</span>
           </button>
           <div className="sidebar-divider compact" />
           <p className="nav-caption">行程工具</p>
@@ -1252,7 +1532,12 @@ export default function MedInsightWorkbench() {
             <img src="logo-whale-v2.png" alt="" />
             <span><strong>MedInsight</strong><small>MSL 医学工作台</small></span>
           </button>
-          <button className="mobile-header-add" onClick={() => openRecordModal()} aria-label="新增记录">＋</button>
+          <div className="mobile-header-actions">
+            <button className={`mobile-sync-button ${syncStatus === "已同步" ? "connected" : syncKey ? "pending" : ""}`} onClick={() => setSyncModal(true)} aria-label={syncKey ? `云端${syncStatus}` : "开启跨设备同步"}>
+              <span>☁</span><i />
+            </button>
+            <button className="mobile-header-add" onClick={() => openRecordModal()} aria-label="新增记录">＋</button>
+          </div>
         </header>
         <header className="topbar">
           <div className="top-segmented" aria-label="功能导航">
@@ -1267,6 +1552,9 @@ export default function MedInsightWorkbench() {
             ))}
           </div>
           <div className="top-actions">
+            <button className={`top-text-action sync-entry ${syncStatus === "已同步" ? "connected" : syncKey ? "pending" : ""}`} onClick={() => setSyncModal(true)}>
+              <i /> {syncKey ? syncStatus : "跨设备同步"}
+            </button>
             <button className="top-text-action" onClick={() => fileInput.current?.click()}>⇧ 导入专家</button>
             <button className="top-text-action" onClick={exportRecords}>⇩ 导出记录</button>
           </div>
@@ -1313,11 +1601,12 @@ export default function MedInsightWorkbench() {
               onEdit={() => editRecord(selectedRecord)}
               onDelete={() => setRecordToDelete(selectedRecord)}
               onTag={(tag) => {
-                setSelectedRecord((record) => ({ ...record, insightTag: tag }));
+                const updatedAt = new Date().toISOString();
+                setSelectedRecord((record) => ({ ...record, insightTag: tag, updatedAt }));
                 setRecords((current) =>
                   current.map((record) =>
                     record.id === selectedRecord.id
-                      ? { ...record, insightTag: tag }
+                      ? { ...record, insightTag: tag, updatedAt }
                       : record,
                   ),
                 );
@@ -1335,13 +1624,29 @@ export default function MedInsightWorkbench() {
               openAnalysis={openAnalysis}
             />
           )}
-          {view === "knowledge" && <KnowledgePanel onNotice={setToast} />}
+          {view === "knowledge" && (
+            <KnowledgePanel
+              manualKnowledge={manualKnowledge}
+              onAdd={(item) => {
+                const savedItem = { ...item, manual: true, updatedAt: new Date().toISOString() };
+                clearDeletedEntity("manualKnowledge", savedItem.id);
+                setManualKnowledge((current) => [savedItem, ...current]);
+              }}
+              onDelete={(item) => {
+                markDeletedEntity("manualKnowledge", item.id);
+                setManualKnowledge((current) => current.filter((card) => card.id !== item.id));
+              }}
+              onNotice={setToast}
+            />
+          )}
           {view === "library" && <LibraryPanel />}
           {view === "travel" && (
             <TravelPanel
               trips={trips}
               onAdd={(trip) => {
-                setTrips((current) => [trip, ...current]);
+                const savedTrip = { ...trip, updatedAt: new Date().toISOString() };
+                clearDeletedEntity("trips", savedTrip.id);
+                setTrips((current) => [savedTrip, ...current]);
                 setToast("出差行程已保存，可继续补充车票与住宿");
               }}
               onDelete={setTripToDelete}
@@ -1412,6 +1717,18 @@ export default function MedInsightWorkbench() {
           onConfirm={() => deleteTrip(tripToDelete)}
         />
       )}
+      {syncModal && (
+        <SyncModal
+          activeKey={syncKey}
+          status={syncStatus}
+          lastSyncedAt={lastSyncedAt}
+          serviceReady={Boolean(getSyncApiOrigin())}
+          onClose={() => setSyncModal(false)}
+          onActivate={activateCloudSync}
+          onDisable={disableCloudSync}
+          onNotice={setToast}
+        />
+      )}
       {toast && <div className="toast">✓ {toast}</div>}
     </div>
   );
@@ -1432,6 +1749,94 @@ function MobileKindStrip({
         </button>
       ))}
     </nav>
+  );
+}
+
+function SyncModal({
+  activeKey,
+  status,
+  lastSyncedAt,
+  serviceReady,
+  onClose,
+  onActivate,
+  onDisable,
+  onNotice,
+}: {
+  activeKey: string;
+  status: SyncStatus;
+  lastSyncedAt: string;
+  serviceReady: boolean;
+  onClose: () => void;
+  onActivate: (key: string) => boolean;
+  onDisable: () => void;
+  onNotice: (message: string) => void;
+}) {
+  const [draft, setDraft] = useState(formatSyncKey(activeKey));
+  const [revealed, setRevealed] = useState(!activeKey);
+  const normalizedDraft = normalizeSyncKey(draft);
+  const copyKey = async () => {
+    const value = normalizeSyncKey(activeKey || draft);
+    if (!value) return;
+    try {
+      await navigator.clipboard.writeText(formatSyncKey(value));
+      onNotice("同步码已复制，请妥善保管");
+    } catch {
+      onNotice("请长按同步码手动复制");
+    }
+  };
+  const createKey = () => {
+    setDraft(formatSyncKey(generateSyncKey()));
+    setRevealed(true);
+  };
+
+  return (
+    <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      <section className="modal compact-modal sync-modal" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+        <div className="modal-head">
+          <div>
+            <span className="section-kicker">PRIVATE CLOUD SYNC</span>
+            <h2 id="sync-modal-title">电脑与手机使用同一份记录</h2>
+          </div>
+          <button onClick={onClose} aria-label="关闭">×</button>
+        </div>
+
+        <div className={`sync-service-note ${serviceReady ? "ready" : "waiting"}`}>
+          <span>{serviceReady ? "✓" : "!"}</span>
+          <div>
+            <strong>{serviceReady ? `云端${status}` : "云端同步服务等待开通"}</strong>
+            <p>{serviceReady ? (lastSyncedAt ? `最近同步 ${lastSyncedAt}；保存后立即加密上传，并每 5 秒检查另一台设备的修改。` : "记录、专家、出差行程与手动知识卡片会先在本机加密，再自动同步。") : "当前仍会安全保存在本机；云端开通后可直接启用。"}</p>
+          </div>
+        </div>
+
+        <div className="sync-code-panel">
+          <div className="sync-code-heading">
+            <div><small>私有同步码</small><strong>{activeKey ? "此设备已保存" : "创建新同步码或输入已有同步码"}</strong></div>
+            {activeKey && <button onClick={() => setRevealed((value) => !value)}>{revealed ? "隐藏" : "显示"}</button>}
+          </div>
+          <label className="sync-code-input">
+            <input
+              type={activeKey && !revealed ? "password" : "text"}
+              value={draft}
+              placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
+              autoCapitalize="characters"
+              autoComplete="off"
+              spellCheck={false}
+              onChange={(event) => setDraft(formatSyncKey(event.target.value).slice(0, 29))}
+            />
+            <button type="button" onClick={copyKey} disabled={!normalizedDraft}>复制</button>
+          </label>
+          <p>在另一台设备打开同一网址，输入这组同步码即可在线读取、修改并保存同一份数据。同步码不会上传，服务器仅保存加密后的内容；请勿把同步码发给无关人员。</p>
+        </div>
+
+        <div className="sync-modal-actions">
+          <button className="secondary-button large" onClick={createKey}>生成新同步码</button>
+          <button className="primary-button large" disabled={normalizedDraft.length < 20} onClick={() => onActivate(normalizedDraft)}>
+            {activeKey ? "更新并重新同步" : "启用跨设备同步"}
+          </button>
+        </div>
+        {activeKey && <button className="sync-disable" onClick={onDisable}>仅停止此设备同步</button>}
+      </section>
+    </div>
   );
 }
 
@@ -2209,14 +2614,22 @@ function ExpertsPanel({
   );
 }
 
-function KnowledgePanel({ onNotice }: { onNotice: (message: string) => void }) {
+function KnowledgePanel({
+  manualKnowledge,
+  onAdd,
+  onDelete,
+  onNotice,
+}: {
+  manualKnowledge: ProductKnowledge[];
+  onAdd: (item: ProductKnowledge) => void;
+  onDelete: (item: ProductKnowledge) => void;
+  onNotice: (message: string) => void;
+}) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"全部" | KnowledgeCategory>("全部");
   const [expanded, setExpanded] = useState<string | null>(productKnowledgeSeed[0].id);
-  const [manualKnowledge, setManualKnowledge] = useState<ProductKnowledge[]>([]);
   const [showAddCard, setShowAddCard] = useState(false);
   const [manualToDelete, setManualToDelete] = useState<ProductKnowledge | null>(null);
-  const [knowledgeReady, setKnowledgeReady] = useState(false);
   const categories: ("全部" | KnowledgeCategory)[] = [
     "全部",
     "基础信息",
@@ -2227,31 +2640,6 @@ function KnowledgePanel({ onNotice }: { onNotice: (message: string) => void }) {
     "场景问答",
     "合规边界",
   ];
-
-  useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem("medinsight.knowledge.manual.v1");
-      if (stored) {
-        const parsed = JSON.parse(stored) as ProductKnowledge[];
-        if (Array.isArray(parsed)) {
-          setManualKnowledge(
-            parsed
-              .filter((item) => item && item.question && item.answer && item.source)
-              .map((item) => ({ ...item, manual: true })),
-          );
-        }
-      }
-    } catch {
-      onNotice("手动核验卡片读取失败，请重新添加");
-    } finally {
-      setKnowledgeReady(true);
-    }
-  }, [onNotice]);
-
-  useEffect(() => {
-    if (!knowledgeReady) return;
-    window.localStorage.setItem("medinsight.knowledge.manual.v1", JSON.stringify(manualKnowledge));
-  }, [knowledgeReady, manualKnowledge]);
 
   const allKnowledge = [...manualKnowledge, ...productKnowledgeSeed];
   const popularQueries = ["OSA 呼吸安全", "梦魇 异常做梦", "肾功能", "DORA 比较", "RLS", "AD 在研", "BZD 转换", "日间功能"];
@@ -2266,7 +2654,7 @@ function KnowledgePanel({ onNotice }: { onNotice: (message: string) => void }) {
   });
 
   const addManualCard = (item: ProductKnowledge) => {
-    setManualKnowledge((current) => [item, ...current]);
+    onAdd(item);
     setExpanded(item.id);
     setCategory("全部");
     setQuery("");
@@ -2275,7 +2663,7 @@ function KnowledgePanel({ onNotice }: { onNotice: (message: string) => void }) {
   };
 
   const deleteManualCard = (item: ProductKnowledge) => {
-    setManualKnowledge((current) => current.filter((card) => card.id !== item.id));
+    onDelete(item);
     if (expanded === item.id) setExpanded(null);
     setManualToDelete(null);
     onNotice("手动核验卡片已删除");
@@ -2377,7 +2765,7 @@ function KnowledgePanel({ onNotice }: { onNotice: (message: string) => void }) {
         <DeleteEntityModal
           eyebrow="DELETE KNOWLEDGE CARD"
           title="删除这张手动核验卡片？"
-          description={`“${manualToDelete.question}”将从当前设备移除，资料库中的已核验卡片不会受影响。`}
+          description={`“${manualToDelete.question}”将从同步空间移除，资料库中的已核验卡片不会受影响。`}
           confirmLabel="确认删除卡片"
           onClose={() => setManualToDelete(null)}
           onConfirm={() => deleteManualCard(manualToDelete)}
@@ -2419,7 +2807,7 @@ function KnowledgeCardModal({
     <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <form className="modal compact-modal knowledge-card-modal" onSubmit={submit}>
         <div className="modal-head"><div><span className="section-kicker">NEW VERIFICATION CARD</span><h2>新增核验卡片</h2></div><button type="button" onClick={onClose} aria-label="关闭">×</button></div>
-        <div className="knowledge-manual-note"><span>待</span><p><strong>手动添加后默认标记为“待核验”</strong>请保留准确来源与适用边界；卡片保存在当前浏览器，不会上传原始资料。</p></div>
+        <div className="knowledge-manual-note"><span>待</span><p><strong>手动添加后默认标记为“待核验”</strong>请保留准确来源与适用边界；开启同步后卡片会在手机与电脑之间更新，但不会上传原始资料文件。</p></div>
         <div className="form-grid knowledge-form-grid">
           <label><span>卡片分类</span><select value={category} onChange={(event) => setCategory(event.target.value as KnowledgeCategory)}>{(["基础信息", "用法用量", "循证证据", "安全性", "相互作用", "场景问答", "合规边界"] as KnowledgeCategory[]).map((item) => <option key={item}>{item}</option>)}</select></label>
           <label><span>检索关键词</span><input name="keywords" placeholder="用逗号分隔，如：肾功能、透析" /></label>

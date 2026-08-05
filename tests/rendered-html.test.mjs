@@ -5,7 +5,7 @@ import test from "node:test";
 const root = new URL("../", import.meta.url);
 
 test("builds the MedInsight MSL workbench surface", async () => {
-  const [page, workbench, css, hosting, manifest, githubWorkflow, githubEntry] = await Promise.all([
+  const [page, workbench, css, hosting, manifest, githubWorkflow, githubEntry, cloudSync, syncWorker] = await Promise.all([
     readFile(new URL("app/page.tsx", root), "utf8"),
     readFile(new URL("app/medinsight-workbench.tsx", root), "utf8"),
     readFile(new URL("app/globals.css", root), "utf8"),
@@ -13,6 +13,8 @@ test("builds the MedInsight MSL workbench surface", async () => {
     readFile(new URL("dist/client/manifest.webmanifest", root), "utf8"),
     readFile(new URL(".github/workflows/deploy-pages.yml", root), "utf8"),
     readFile(new URL("github/main.tsx", root), "utf8"),
+    readFile(new URL("app/cloud-sync.ts", root), "utf8"),
+    readFile(new URL("cloudflare/sync-worker.mjs", root), "utf8"),
   ]);
 
   assert.match(page, /MedInsightWorkbench/);
@@ -29,8 +31,6 @@ test("builds the MedInsight MSL workbench surface", async () => {
   assert.doesNotMatch(workbench, /brand-cross/);
   assert.match(workbench, /手机主导航/);
   assert.match(workbench, /产品知识快检/);
-  assert.match(workbench, /证据来源/);
-  assert.match(workbench, /适用边界/);
   assert.match(workbench, /123 份去重可读资料/);
   assert.match(workbench, /公开网页只发布核验后的摘要/);
   assert.match(workbench, /说明书优先/);
@@ -52,6 +52,10 @@ test("builds the MedInsight MSL workbench surface", async () => {
   assert.match(workbench, /← 返回记录/);
   assert.match(workbench, /NICE Technology Appraisal TA922/);
   assert.match(workbench, /不能表述为“绝对不抑制呼吸”/);
+  assert.match(workbench, /电脑与手机使用同一份记录/);
+  assert.match(workbench, /私有同步码/);
+  assert.match(workbench, /证据来源/);
+  assert.match(workbench, /适用边界/);
   assert.match(workbench, /medinsight\.records\.v1/);
   assert.match(css, /\.mobile-header/);
   assert.match(css, /\.knowledge-search-hero/);
@@ -73,6 +77,12 @@ test("builds the MedInsight MSL workbench surface", async () => {
   assert.match(hosting, /"r2": "AUDIO_BUCKET"/);
   assert.match(githubWorkflow, /actions\/deploy-pages@v4/);
   assert.match(githubEntry, /MedInsightWorkbench/);
+  assert.match(cloudSync, /x-medinsight-sync-key/);
+  assert.match(cloudSync, /AES-GCM/);
+  assert.match(cloudSync, /medinsight:\$\{purpose\}/);
+  assert.match(syncWorker, /workspace_state/);
+  assert.match(syncWorker, /revision_conflict/);
+  assert.match(syncWorker, /invalid_encrypted_state/);
 
   await Promise.all([
     access(new URL("dist/server/index.js", root)),
@@ -80,5 +90,6 @@ test("builds the MedInsight MSL workbench surface", async () => {
     access(new URL("dist/client/logo-whale-v2.png", root)),
     access(new URL("dist/.openai/drizzle/0000_groovy_donald_blake.sql", root)),
     access(new URL("github-dist/index.html", root)),
+    access(new URL("wrangler.sync.jsonc", root)),
   ]);
 });

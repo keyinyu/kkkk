@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "medinsight-msl-sync",
+  "main": "cloudflare/sync-worker.mjs",
+  "compatibility_date": "2026-05-15",
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "medinsight-msl-db",
+      "database_id": "738eba3b-b11e-4bcb-9bc4-8180648dbf3a"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
